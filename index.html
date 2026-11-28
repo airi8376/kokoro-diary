@@ -152,6 +152,25 @@ textarea{font:inherit;font-size:16px;line-height:1.75;color:var(--ink);backgroun
 textarea::placeholder{color:var(--ph);opacity:1}
 textarea:focus{outline:none;background:var(--soft);box-shadow:0 0 0 6px var(--soft)}
 .body{line-height:1.85;min-height:3.7em}
+/* 手書き */
+.inkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.inkhead h2{margin:0!important}
+.inktools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.inktools .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.tb{min-width:44px;min-height:44px;border:1px solid var(--border);background:var(--bg);border-radius:10px;font-size:13px;color:var(--sub);display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 10px}
+.tb[aria-pressed=true]{border:2px solid var(--green);background:var(--greenSoft);color:var(--greenInk)}
+.tb:disabled{opacity:.4;cursor:default}
+.tb .sw{width:18px;height:18px;border-radius:50%;display:block}
+.tb .dot{border-radius:50%;background:currentColor;display:block}
+.inkwrap{position:relative;border:1px solid var(--border);border-radius:10px;background:var(--bg);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.inkwrap canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.inkmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:14px;color:var(--sub);background:color-mix(in srgb,var(--bg) 80%,transparent)}
+.inkmsg:empty{display:none}
+.inkfoot{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--sub)}
+.inkfoot label{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.inkfoot input{width:20px;height:20px;accent-color:var(--green)}
+.inkfoot .confirm{display:inline-flex;gap:8px;align-items:center}
+.r-ink{color:var(--green);margin-left:6px;font-size:12px}
 .callout{margin-top:40px;display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:8px;padding:14px 16px}
 .callout p{margin:0;font-size:13.5px;line-height:1.7;color:var(--chipInk)}
 .danger{margin:22px 0 40px;font-size:13px;color:var(--faint);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -236,10 +255,10 @@ const pending = new Set(), timers = {}, chains = {};
 
 const live = () => Object.values(S.entries).filter(e => e && !e.deleted && isDate(e.date)).sort((a,b) => b.date.localeCompare(a.date));
 const getLive = d => { const e = S.entries[d]; return e && !e.deleted ? e : null; };
-const isEmpty = e => !e.mood && !(e.tags||[]).length && !(e.goods||[]).some(g => g.trim()) && !(e.body||'').trim();
-const blank = date => ({date, mood:null, tags:[], goods:['','',''], body:'', updatedAt:0});
+const isEmpty = e => !e.mood && !(e.tags||[]).length && !(e.goods||[]).some(g => g.trim()) && !(e.body||'').trim() && !e.hasInk;
+const blank = date => ({date, mood:null, tags:[], goods:['','',''], body:'', hasInk:false, updatedAt:0});
 const norm = e => ({date:e.date, mood: MOOD[e.mood] ? e.mood : null, tags: Array.isArray(e.tags) ? e.tags.map(String).slice(0,20) : [],
-  goods: [0,1,2].map(i => String((e.goods||[])[i] ?? '')), body: String(e.body ?? ''), updatedAt: Number(e.updatedAt) || 0, ...(e.deleted ? {deleted:true} : {})});
+  goods: [0,1,2].map(i => String((e.goods||[])[i] ?? '')), body: String(e.body ?? ''), hasInk: !!e.hasInk, updatedAt: Number(e.updatedAt) || 0, ...(e.deleted ? {deleted:true} : {})});
 function merge(a, b) { const o = {...a}; for (const k in b) if (!o[k] || (b[k].updatedAt||0) > (o[k].updatedAt||0)) o[k] = b[k]; return o; }
 
 /* ---------- 保存先 ---------- */
@@ -251,6 +270,11 @@ function localStore() {
     async put(e) { const m = read(); m[e.date] = e; writeJSON(K, m); },
     async remove(d, t) { const m = read(); m[d] = {date:d, deleted:true, updatedAt:t}; writeJSON(K, m); },
     async bulk(list) { const m = read(); list.forEach(e => m[e.date] = e); writeJSON(K, m); },
+    async getInk(d) { return readJSON('kokoro.ink.' + d); },
+    async putInk(d, v) {
+      try { v ? localStorage.setItem('kokoro.ink.' + d, JSON.stringify(v)) : localStorage.removeItem('kokoro.ink.' + d); }
+      catch { throw new Error('この端末の保存できる量がいっぱいです。GitHubにつなぐと、たくさん残せます。'); }
+    },
     all: read };
 }
 
@@ -271,7 +295,15 @@ async function claudeStore() {
     },
     put: e => col.doc(e.date).set(e),
     remove: d => col.doc(d).delete(),
-    async bulk(list) { for (const e of list) e.deleted ? await col.doc(e.date).delete() : await col.doc(e.date).set(e); } };
+    async bulk(list) { for (const e of list) e.deleted ? await col.doc(e.date).delete() : await col.doc(e.date).set(e); },
+    async getInk(d) { const s = await db.doc('ink/' + d).get(); if (!s.exists) return null; try { return JSON.parse(s.data().d); } catch { return null; } },
+    async putInk(d, v) {
+      const ref = db.doc('ink/' + d);
+      if (!v) return ref.delete();
+      const str = JSON.stringify(v);
+      if (str.length > 240000) throw new Error('この日の手書きが多すぎて保存できません。続きは別の日のページに書いてください。');
+      await ref.set({d:str, updatedAt:Date.now()});
+    } };
 }
 
 const FILE = 'diary.json';
@@ -323,11 +355,54 @@ function ghStore(cfg) {
     running = (async () => { try { do { again = false; await pushOnce(); } while (again); } finally { running = null; } })();
     return running;
   }
+  const QK = 'kokoro.inkq', inkSha = {}, inkRun = {};
+  const inkPath = d => '/contents/ink/' + d + '.json';
+  async function inkGet(d) {
+    const r = await ghApi(cfg, inkPath(d));
+    if (r.status === 404) { inkSha[d] = null; return null; }
+    if (!r.ok) throw new Error(ghError(r.status));
+    const j = await r.json(); inkSha[d] = j.sha;
+    let text = j.content;
+    if (!text && j.sha) { const b = await ghApi(cfg, '/git/blobs/' + j.sha); if (!b.ok) throw new Error(ghError(b.status)); text = (await b.json()).content; }
+    return JSON.parse(dec(text || '') || 'null');
+  }
+  async function inkPutOnce(d, v) {
+    for (let i = 0; i < 4; i++) {
+      if (!(d in inkSha)) await inkGet(d);
+      const sha = inkSha[d];
+      let r;
+      if (!v) {
+        if (!sha) return;
+        r = await ghApi(cfg, inkPath(d), {method:'DELETE', body:JSON.stringify({message:'手書きを消去（' + jp(d) + '）', sha})});
+        if (r.ok) { inkSha[d] = null; return; }
+      } else {
+        r = await ghApi(cfg, inkPath(d), {method:'PUT', body:JSON.stringify({message:'手書きを更新（' + jp(d) + '）', content:enc(JSON.stringify(v)), ...(sha ? {sha} : {})})});
+        if (r.ok) { inkSha[d] = (await r.json()).content.sha; return; }
+      }
+      if (r.status === 404 && !v) { inkSha[d] = null; return; }
+      if (r.status !== 409 && r.status !== 422) throw new Error(ghError(r.status));
+      delete inkSha[d];
+    }
+    throw new Error('ほかの端末と同時に保存が重なりました。少し待ってから開き直してください。');
+  }
+  const queue = () => readJSON(QK) || {};
+  async function inkPut(d, v) {
+    const q = queue(); q[d] = v; try { localStorage.setItem(QK, JSON.stringify(q)); } catch {}
+    const run = (inkRun[d] || Promise.resolve()).catch(() => {}).then(() => inkPutOnce(d, v));
+    inkRun[d] = run;
+    try { await run; } catch (err) { err.local = true; throw err; }
+    const q2 = queue(); if (JSON.stringify(q2[d]) === JSON.stringify(v)) { delete q2[d]; writeJSON(QK, q2); }
+  }
+  async function inkRetry() {
+    const q = queue();
+    for (const d of Object.keys(q)) { await inkPutOnce(d, q[d]); const q2 = queue(); if (JSON.stringify(q2[d]) === JSON.stringify(q[d])) { delete q2[d]; writeJSON(QK, q2); } }
+  }
   async function refresh() {
     try {
       const remote = await pull();
       cache.entries = merge(remote, cache.entries); save();
       listener && listener(cache.entries, false);
+      if (Object.keys(queue()).length) await inkRetry();
       if (cache.dirty) { await push(); setStatus('saved'); }
       if (S.notice.startsWith('GitHub')) setNotice('');
     } catch (err) { setNotice('GitHubにつながりません：' + err.message + ' 書いた内容はこの端末に残っていて、つながったときに送ります。'); }
@@ -345,7 +420,9 @@ function ghStore(cfg) {
     put: local,
     remove: (d, t) => local({date:d, deleted:true, updatedAt:t}),
     async bulk(list) { list.forEach(e => { cache.entries[e.date] = e; changed.add(e.date); }); cache.dirty = true; save(); await push(); },
-    async seed(map) { cache.entries = merge(cache.entries, map); cache.dirty = true; save(); } };
+    async seed(map) { cache.entries = merge(cache.entries, map); cache.dirty = true; save(); },
+    async getInk(d) { const q = queue(); if (d in q) return q[d]; return inkGet(d); },
+    putInk: inkPut };
 }
 
 function applyRemote(m, authoritative) {
@@ -360,7 +437,7 @@ function applyRemote(m, authoritative) {
   S.entries = next;
   if (!S.ready) return;
   if (S.view === 'list') renderList();
-  else if (cur && !pending.has(cur) && next[cur] !== before && (next[cur]?.updatedAt || 0) > (before?.updatedAt || 0) && !document.activeElement?.matches('textarea,input')) renderEntry();
+  else if (cur && !pending.has(cur) && !INK.dirty && !INK.cur && next[cur] !== before && (next[cur]?.updatedAt || 0) > (before?.updatedAt || 0) && !document.activeElement?.matches('textarea,input')) renderEntry();
 }
 
 /* ---------- 保存の流れ ---------- */
@@ -386,8 +463,8 @@ function flush(date) {
   return chains[date];
 }
 const flushAll = () => Object.keys(timers).forEach(flush);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushAll(); });
-addEventListener('pagehide', flushAll);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { flushAll(); inkFlush(); } });
+addEventListener('pagehide', () => { flushAll(); inkFlush(); });
 
 let lastStatus = '';
 function setStatus(kind, detail) {
@@ -402,7 +479,7 @@ let toastT;
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
 
 /* ---------- 画面の切り替え ---------- */
-function go(date) { flushAll(); location.hash = date ? 'd-' + date : 'list'; }
+function go(date) { flushAll(); inkFlush(); location.hash = date ? 'd-' + date : 'list'; }
 function route() {
   const h = location.hash.slice(1);
   if (h.startsWith('d-') && isDate(h.slice(2))) { S.view = 'entry'; S.date = h.slice(2); renderEntry(); }
@@ -419,8 +496,8 @@ function rowsHTML(list, emptyText) {
   const rows = list.slice(0, S.shown).map(e => {
     const g = (e.goods || []).find(x => x.trim());
     return `<button class="row" data-open="${e.date}" aria-label="${jp(e.date)}の日記をひらく">
-      <span class="r-date">${jp(e.date)}</span><span class="r-dow">${dowOf(e.date)}</span><span class="r-mood">${mchip(e.mood)}</span>
-      <span class="r-good${g ? '' : ' empty'}">${g ? esc(g) : '（気分だけの日）'}</span><span class="r-tags">${(e.tags||[]).slice(0,3).map(tagHTML).join('')}</span></button>`;
+      <span class="r-date">${jp(e.date)}${e.hasInk && g ? '<span class="r-ink" title="手書きあり">✎</span>' : ''}</span><span class="r-dow">${dowOf(e.date)}</span><span class="r-mood">${mchip(e.mood)}</span>
+      <span class="r-good${g ? '' : ' empty'}">${g ? esc(g) : e.hasInk ? '✎ 手書きの日' : '（気分だけの日）'}</span><span class="r-tags">${(e.tags||[]).slice(0,3).map(tagHTML).join('')}</span></button>`;
   }).join('');
   const more = list.length > S.shown ? `<button class="more" data-act="more">もっと見る（あと${list.length - S.shown}日）</button>` : '';
   return `<div class="thead" aria-hidden="true"><div>日付</div><div>曜</div><div>気分</div><div>嬉しかったこと ①</div><div>感情タグ</div></div>${rows}${more}`;
@@ -516,11 +593,16 @@ function renderEntry() {
       <hr class="rule" style="margin:26px 0">
       <h2>今日のこと</h2>
       <textarea class="body" id="bodyIn" rows="2" aria-label="今日のこと" placeholder="${n ? '［文章にならなくても］' : '［思いついたことを、文章になっていなくても］'}">${esc(e.body)}</textarea>
+      <hr class="rule" style="margin:30px 0 22px">
+      <div class="inkhead"><h2>手書き</h2><div class="inktools" role="toolbar" aria-label="手書きの道具" id="inktools"></div></div>
+      <div class="inkwrap"><canvas id="ink" aria-label="手書きの欄。Apple Pencilや指で書けます"></canvas><div class="inkmsg" id="inkmsg"></div></div>
+      <div class="inkfoot" id="inkfoot"></div>
       <div class="callout"><span aria-hidden="true">🍵</span><p>${n ? '気分をタップしただけで閉じていい。' : '書けない日は、気分をタップしただけで閉じていい。空欄のまま残しても、この日記は何も言わない。'}</p></div>
       <div class="danger" id="danger">${getLive(d) ? '<button data-act="del">この日の記録を消す</button>' : ''}</div>
     </div></article>`;
   renderTags();
   document.querySelectorAll('textarea').forEach(grow);
+  inkOpen(d, e.hasInk);
   if (lastStatus && pending.size) setStatus('saving');
 }
 function grow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
@@ -541,6 +623,140 @@ function addTag(t) {
   t = t.trim().slice(0, 20); const e = S.cur;
   if (!t || e.tags.includes(t)) return;
   e.tags.push(t); touch(e); renderTags(); if (!$('#tagpop').hidden) openTagPop();
+}
+
+/* ---------- 手書き ---------- */
+// 線は「点の並び」で残す。座標は幅1000の単位、筆圧は1〜10。差分を文字列にして小さく保存する
+const INK_COLORS = [null, '#6F8C63', '#B5774F'];
+const INK_COLOR_NAMES = ['墨', 'みどり', 'つち'];
+const INK_W = [2.4, 4.2, 7.5];
+const INK_W_NAMES = ['細い', 'ふつう', '太い'];
+const INK = { date:null, data:{h:600, strokes:[]}, loaded:false, undo:[], tool:'pen', color:0, w:1, finger:true, penSeen:false, cur:null, pid:null, mode:null, timer:null, dirty:false, confirm:false };
+const inkCache = {}, inkChain = {};
+{ const p = readJSON('kokoro.inkprefs'); if (p) { INK.color = (p.color | 0) % 3; INK.w = (p.w ?? 1) % 3; if (p.penSeen) { INK.penSeen = true; INK.finger = !!p.finger; } } }
+const inkPrefs = () => writeJSON('kokoro.inkprefs', {color:INK.color, w:INK.w, penSeen:INK.penSeen, finger:INK.finger});
+function encStroke(pts) { let px = 0, py = 0, pp = 0; const o = []; for (const [x, y, p] of pts) { o.push(x - px, y - py, p - pp); px = x; py = y; pp = p; } return o.join(','); }
+function decStroke(s) { const a = String(s).split(',').map(Number), pts = []; let x = 0, y = 0, p = 0; for (let i = 0; i + 2 < a.length; i += 3) { x += a[i]; y += a[i+1]; p += a[i+2]; pts.push([x, y, p]); } return pts; }
+const inkOut = d => d.strokes.length ? {v:1, h:d.h, s:d.strokes.map(s => [s.c, s.w, encStroke(s.pts)])} : null;
+function inkIn(v) {
+  if (!v || !Array.isArray(v.s)) return {h:600, strokes:[]};
+  return {h:Math.min(3000, Math.max(600, Number(v.h) || 600)), strokes:v.s.map(([c, w, p]) => ({c:(c | 0) % 3, w:(w | 0) % 3, pts:decStroke(p)})).filter(s => s.pts.length)};
+}
+function inkOpen(d, has) {
+  clearTimeout(INK.timer);
+  Object.assign(INK, {date:d, undo:[], cur:null, pid:null, mode:null, dirty:false, confirm:false, tool:'pen', cv:$('#ink')});
+  INK.ctx = INK.cv.getContext('2d');
+  ['pointerdown','pointermove','pointerup','pointercancel'].forEach(t => INK.cv.addEventListener(t, inkPointer));
+  const ready = v => { INK.data = inkIn(v); INK.loaded = true; inkTools(); inkResize(); };
+  if (!has) return ready(null);
+  if (d in inkCache) return ready(inkCache[d]);
+  INK.loaded = false; INK.data = {h:600, strokes:[]}; inkTools(); inkResize();
+  $('#inkmsg').textContent = '手書きを読み込んでいます…';
+  S.store.getInk(d).then(v => {
+    inkCache[d] = v;
+    if (INK.date !== d || S.view !== 'entry' || !$('#ink')) return;
+    $('#inkmsg').textContent = ''; ready(v);
+  }).catch(() => { if (INK.date === d && $('#inkmsg')) $('#inkmsg').textContent = '手書きを読み込めませんでした。通信状況を確かめて、開き直してください。'; });
+}
+function inkResize() {
+  const cv = INK.cv; if (!cv || !cv.isConnected) return;
+  const W = cv.parentElement.clientWidth || 600, H = Math.round(W * INK.data.h / 1000), r = devicePixelRatio || 1;
+  cv.style.height = H + 'px'; cv.width = Math.round(W * r); cv.height = Math.round(H * r);
+  INK.k = cv.width / 1000; inkRedraw();
+}
+const inkColor = c => INK_COLORS[c] || getComputedStyle(document.body).color;
+function inkRedraw() {
+  const {ctx, cv, k} = INK;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.save(); ctx.globalAlpha = .12; ctx.strokeStyle = inkColor(0); ctx.lineWidth = Math.max(1, k * .8);
+  for (let y = 50; y < INK.data.h; y += 50) { ctx.beginPath(); ctx.moveTo(0, y * k); ctx.lineTo(cv.width, y * k); ctx.stroke(); }
+  ctx.restore();
+  INK.data.strokes.forEach(s => inkDraw(s, 0));
+}
+function inkDraw(s, from) {
+  const {ctx, k} = INK, p = s.pts, base = INK_W[s.w] || INK_W[1];
+  ctx.strokeStyle = ctx.fillStyle = inkColor(s.c); ctx.lineCap = ctx.lineJoin = 'round';
+  if (p.length === 1) { const [x, y, pr] = p[0]; ctx.beginPath(); ctx.arc(x * k, y * k, base * k * (.35 + pr * .095) / 2, 0, 7); ctx.fill(); return; }
+  for (let i = Math.max(1, from); i < p.length; i++) {
+    const a = p[i-1], b = p[i];
+    ctx.lineWidth = base * k * (.35 + (a[2] + b[2]) * .0475);
+    ctx.beginPath(); ctx.moveTo(a[0] * k, a[1] * k); ctx.lineTo(b[0] * k, b[1] * k); ctx.stroke();
+  }
+}
+function inkPt(e) {
+  const r = INK.cv.getBoundingClientRect(), s = 1000 / r.width;
+  const p = e.pointerType === 'pen' ? Math.max(1, Math.min(10, Math.round((e.pressure || .5) * 10))) : 5;
+  return [Math.round((e.clientX - r.left) * s), Math.round((e.clientY - r.top) * s), p];
+}
+function inkPointer(e) {
+  if (e.type === 'pointerdown') {
+    if (INK.pid !== null) return;
+    if (e.pointerType === 'pen' && !INK.penSeen) { INK.penSeen = true; INK.finger = false; inkPrefs(); inkTools(); }
+    INK.pid = e.pointerId; try { INK.cv.setPointerCapture(e.pointerId); } catch {} e.preventDefault();
+    if (!INK.loaded || (e.pointerType === 'touch' && !INK.finger)) { INK.mode = 'scroll'; INK.sy = e.clientY; return; }
+    INK.before = INK.data.strokes;
+    if (INK.tool === 'eraser') { INK.mode = 'erase'; INK.erased = false; inkErase(inkPt(e)); return; }
+    INK.mode = 'draw'; INK.cur = {c:INK.color, w:INK.w, pts:[inkPt(e)]};
+    INK.data.strokes = [...INK.data.strokes, INK.cur]; inkDraw(INK.cur, 0);
+    return;
+  }
+  if (e.pointerId !== INK.pid) return;
+  if (e.type === 'pointermove') {
+    e.preventDefault();
+    if (INK.mode === 'scroll') { scrollBy(0, INK.sy - e.clientY); INK.sy = e.clientY; return; }
+    const evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+    for (const x of evs.length ? evs : [e]) {
+      const q = inkPt(x);
+      if (INK.mode === 'erase') { inkErase(q); continue; }
+      const s = INK.cur; if (!s) return;
+      const l = s.pts[s.pts.length - 1];
+      if (Math.abs(q[0] - l[0]) + Math.abs(q[1] - l[1]) < 2) continue;
+      s.pts.push(q); inkDraw(s, s.pts.length - 1);
+    }
+    return;
+  }
+  const mode = INK.mode; INK.pid = null; INK.mode = null;
+  if (mode === 'draw') { INK.cur = null; INK.undo.push(INK.before); inkChanged(); }
+  else if (mode === 'erase' && INK.erased) { INK.undo.push(INK.before); inkChanged(); }
+}
+function inkErase([x, y]) {
+  const R = 14, keep = INK.data.strokes.filter(s => !s.pts.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 < R * R));
+  if (keep.length !== INK.data.strokes.length) { INK.data.strokes = keep; INK.erased = true; inkRedraw(); }
+}
+function inkChanged() {
+  INK.dirty = true; INK.confirm = false; if (INK.undo.length > 60) INK.undo.shift();
+  inkTools();
+  const e = S.cur;
+  if (e && e.date === INK.date) { e.hasInk = INK.data.strokes.length > 0; touch(e); }
+  clearTimeout(INK.timer); INK.timer = setTimeout(inkFlush, 1200);
+}
+function inkFlush() {
+  clearTimeout(INK.timer);
+  if (!INK.dirty) return;
+  INK.dirty = false;
+  const d = INK.date, v = inkOut(INK.data); inkCache[d] = v;
+  setStatus('saving');
+  inkChain[d] = (inkChain[d] || Promise.resolve()).then(() => S.store.putInk(d, v))
+    .then(() => { if (!Object.keys(timers).length && !INK.dirty) setStatus('saved'); }, err => setStatus(err.local ? 'local' : 'error', err.message));
+  return inkChain[d];
+}
+function inkTools() {
+  const tb = $('#inktools'); if (!tb) return;
+  tb.innerHTML = INK_COLORS.map((c, i) => `<button type="button" class="tb" data-ink-color="${i}" aria-pressed="${INK.tool === 'pen' && INK.color === i}" title="${INK_COLOR_NAMES[i]}" aria-label="ペン：${INK_COLOR_NAMES[i]}"><span class="sw" style="background:${c || 'var(--ink)'}"></span></button>`).join('')
+    + '<span class="sep" aria-hidden="true"></span>'
+    + INK_W.map((w, i) => `<button type="button" class="tb" data-ink-w="${i}" aria-pressed="${INK.w === i}" title="${INK_W_NAMES[i]}" aria-label="線の太さ：${INK_W_NAMES[i]}"><span class="dot" style="width:${4 + i * 4}px;height:${4 + i * 4}px"></span></button>`).join('')
+    + '<span class="sep" aria-hidden="true"></span>'
+    + `<button type="button" class="tb" data-act="ink-eraser" aria-pressed="${INK.tool === 'eraser'}">消しゴム</button>`
+    + `<button type="button" class="tb" data-act="ink-undo" ${INK.undo.length ? '' : 'disabled'}>戻す</button>`;
+  $('#inkfoot').innerHTML = `<button type="button" class="tb" data-act="ink-grow" ${INK.data.h >= 3000 || !INK.loaded ? 'disabled' : ''}>＋ 下に広げる</button>`
+    + `<label><input type="checkbox" id="fingerDraw" ${INK.finger ? 'checked' : ''}> 指でも書く</label>`
+    + (INK.confirm ? '<span class="confirm">手書きを全部消しますか？<button type="button" class="tb" data-act="ink-clear-yes">消す</button><button type="button" class="tb" data-act="ink-clear-no">やめる</button></span>'
+      : (INK.data.strokes.length ? '<button type="button" class="link" data-act="ink-clear">手書きを全部消す</button>' : ''));
+}
+async function inkAll(list) {
+  const out = {};
+  for (const e of list) if (e.hasInk) out[e.date] = e.date in inkCache ? inkCache[e.date] : await S.store.getInk(e.date);
+  return out;
 }
 
 /* ---------- 設定（GitHub） ---------- */
@@ -570,8 +786,10 @@ async function connect(ev) {
     if (!j.private) throw new Error('このリポジトリは公開になっています。日記が誰でも読めてしまうので、GitHubで「Private（非公開）」にしてから、もう一度つないでください。');
     if (j.permissions && !j.permissions.push) throw new Error('この鍵では書き込みができません。鍵の「Contents」を「Read and write」にしてください。');
     writeJSON('kokoro.gh', cfg);
-    const prev = S.store && S.store.kind === 'local' ? S.store.all() : {};
+    const old = S.store && S.store.kind === 'local' ? S.store : null;
+    const prev = old ? old.all() : {};
     const st = ghStore(cfg); await st.seed(prev);
+    for (const k in prev) if (prev[k] && prev[k].hasInk && !prev[k].deleted) { msg.textContent = '手書きを移しています…'; const v = await old.getInk(k); if (v) await st.putInk(k, v); }
     S.store = st; msg.className = 'msg ok'; msg.textContent = 'つながりました。';
     st.start(applyRemote);
     setTimeout(() => { $('#modal').hidden = true; renderList(); toast('GitHubに保存するようにしました'); }, 600);
@@ -591,9 +809,16 @@ async function saveFile(name, text, type) {
   a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name;
   document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
-function exportJSON() {
+async function exportJSON() {
+  inkFlush();
   const all = live().slice().reverse();
-  saveFile(`kokoro-diary-${today()}.json`, JSON.stringify({app:'kokoro-diary', version:1, exportedAt:new Date().toISOString(), entries:all}, null, 1), 'application/json');
+  let inks = {};
+  if (all.some(e => e.hasInk)) {
+    toast('手書きも集めています…');
+    try { inks = await inkAll(all); } catch { toast('手書きを集められませんでした。通信状況を確かめてください'); return; }
+  }
+  const entries = all.map(e => inks[e.date] ? {...e, ink:inks[e.date]} : e);
+  saveFile(`kokoro-diary-${today()}.json`, JSON.stringify({app:'kokoro-diary', version:2, exportedAt:new Date().toISOString(), entries}), 'application/json');
 }
 function exportMD() {
   const all = live().slice().reverse();
@@ -603,6 +828,7 @@ function exportMD() {
     const g = e.goods.filter(x => x.trim());
     if (g.length) s += '嬉しかったこと\n\n' + g.map((x, i) => `${i+1}. ${x}`).join('\n') + '\n\n';
     if (e.body.trim()) s += '今日のこと\n\n' + e.body.trim() + '\n\n';
+    if (e.hasInk) s += '（この日は手書きがあります。手書きはアプリの中か、バックアップの書き出しに残っています）\n\n';
     return s;
   }).join('');
   saveFile(`kokoro-diary-${today()}.md`, md, 'text/markdown');
@@ -610,10 +836,13 @@ function exportMD() {
 async function importFile(file) {
   try {
     const d = JSON.parse(await file.text());
-    const list = (Array.isArray(d.entries) ? d.entries : Object.values(d.entries || {})).filter(e => e && isDate(e.date)).map(norm);
+    const raw = (Array.isArray(d.entries) ? d.entries : Object.values(d.entries || {})).filter(e => e && isDate(e.date));
+    const inks = Object.fromEntries(raw.filter(e => e.ink && Array.isArray(e.ink.s)).map(e => [e.date, e.ink]));
+    const list = raw.map(e => norm({...e, hasInk: !!(e.hasInk || inks[e.date])}));
     if (!list.length) { toast('読み込める日記がありませんでした'); return; }
     const newer = list.filter(e => !S.entries[e.date] || (e.updatedAt || 0) > (S.entries[e.date].updatedAt || 0) || (S.entries[e.date].deleted && !e.deleted));
     newer.forEach(e => { e.updatedAt = Math.max(e.updatedAt || 0, (S.entries[e.date]?.updatedAt || 0) + 1); S.entries[e.date] = e; });
+    for (const e of newer) if (inks[e.date]) { await S.store.putInk(e.date, inks[e.date]); inkCache[e.date] = inks[e.date]; }
     if (newer.length) await S.store.bulk(newer);
     renderList(); toast(newer.length ? newer.length + '日ぶんを読み込みました' : 'すでに全部入っていました');
   } catch (err) { toast('読み込めませんでした：' + (err.message || 'ファイルの形がちがいます')); }
@@ -633,13 +862,27 @@ document.addEventListener('click', ev => {
   }
   if (ds.untag) { S.cur.tags.splice(Number(ds.untag), 1); touch(S.cur); renderTags(); if (!$('#tagpop').hidden) openTagPop(); return; }
   if (ds.addtag) return addTag(ds.addtag);
+  if (ds.inkColor) { INK.color = Number(ds.inkColor); INK.tool = 'pen'; inkPrefs(); return inkTools(); }
+  if (ds.inkW) { INK.w = Number(ds.inkW); if (INK.tool === 'eraser') INK.tool = 'pen'; inkPrefs(); return inkTools(); }
   const act = ds.act;
+  if (act === 'ink-eraser') { INK.tool = INK.tool === 'eraser' ? 'pen' : 'eraser'; return inkTools(); }
+  if (act === 'ink-undo') { if (INK.undo.length && INK.loaded) { INK.data.strokes = INK.undo.pop(); inkRedraw(); inkChanged(); } return; }
+  if (act === 'ink-grow') { if (INK.loaded) { INK.data.h = Math.min(3000, INK.data.h + 300); inkResize(); inkChanged(); } return; }
+  if (act === 'ink-clear') { INK.confirm = true; return inkTools(); }
+  if (act === 'ink-clear-no') { INK.confirm = false; return inkTools(); }
+  if (act === 'ink-clear-yes') { INK.undo.push(INK.data.strokes); INK.data.strokes = []; inkRedraw(); return inkChanged(); }
   if (act === 'home') return go(null);
   if (act === 'more') { S.shown += 30; renderList(); return; }
   if (act === 'tagpop') return $('#tagpop').hidden ? openTagPop() : closeTagPop();
   if (act === 'del') { $('#danger').innerHTML = '<span>消すと元に戻せません。</span><button class="warn" data-act="del-yes">消す</button><button data-act="del-no">やめる</button>'; return; }
   if (act === 'del-no') { $('#danger').innerHTML = '<button data-act="del">この日の記録を消す</button>'; return; }
-  if (act === 'del-yes') { const d = S.date; S.entries[d] = {date:d, deleted:true, updatedAt:Date.now()}; pending.add(d); flush(d); toast(jp(d) + 'の記録を消しました'); return go(null); }
+  if (act === 'del-yes') {
+    const d = S.date, had = S.cur && S.cur.hasInk;
+    S.entries[d] = {date:d, deleted:true, updatedAt:Date.now()}; pending.add(d); flush(d);
+    clearTimeout(INK.timer); INK.dirty = false;
+    if (had || inkCache[d]) { inkCache[d] = null; S.store.putInk(d, null).catch(err => toast(err.message)); }
+    toast(jp(d) + 'の記録を消しました'); return go(null);
+  }
   if (act === 'export-json') return exportJSON();
   if (act === 'export-md') return exportMD();
   if (act === 'import') return $('#importFile').click();
@@ -655,6 +898,7 @@ document.addEventListener('input', ev => {
 document.addEventListener('change', ev => {
   const t = ev.target;
   if (t.id === 'importFile' && t.files[0]) { importFile(t.files[0]); t.value = ''; return; }
+  if (t.id === 'fingerDraw') { INK.finger = t.checked; INK.penSeen = true; inkPrefs(); return; }
   if (t.id !== 'dateIn') return;
   const nd = t.value, od = S.date;
   if (!isDate(nd) || nd === od) return;
@@ -662,6 +906,12 @@ document.addEventListener('change', ev => {
   if (getLive(nd)) { toast(jp(nd) + 'の記録をひらきました'); return go(nd); }
   const e = S.cur;
   if (!isEmpty(e)) {
+    if (e.hasInk) {
+      if (!INK.loaded) { toast('手書きを読み込んでから日付を変えてください'); t.value = od; return; }
+      clearTimeout(INK.timer); INK.dirty = false;
+      const v = inkOut(INK.data); inkCache[nd] = v; inkCache[od] = null;
+      S.store.putInk(nd, v).then(() => S.store.putInk(od, null)).catch(err => toast(err.message));
+    }
     touch({...JSON.parse(JSON.stringify(e)), date:nd});
     S.entries[od] = {date:od, deleted:true, updatedAt:Date.now()}; pending.add(od); flush(od); flush(nd);
     toast(jp(nd) + 'に移しました');
@@ -678,7 +928,9 @@ document.addEventListener('keydown', ev => {
   closeTagPop();
 });
 $('#modal').addEventListener('click', ev => { if (ev.target.id === 'modal') $('#modal').hidden = true; });
-addEventListener('resize', () => document.querySelectorAll('textarea').forEach(grow));
+let resizeT;
+addEventListener('resize', () => { document.querySelectorAll('textarea').forEach(grow); clearTimeout(resizeT); resizeT = setTimeout(() => S.view === 'entry' && INK.cv && inkResize(), 120); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => S.view === 'entry' && INK.cv && inkRedraw());
 
 /* ---------- 起動 ---------- */
 (async () => {
