@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>こころの日記</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="こころの日記">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FDFBF6">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;600&display=swap">
+<style>
+/* VOICE: 静かで、責めない。書けない日も肯定する日記帳
+   IDEA: 1日1ページの手帳。カバー帯とアイコンのあるページ
+   PICTURE: 気分の5つのボタンと、嬉しかったことの3行
+   COLOUR and TYPE: 生成り #FDFBF6 / セージ #6F8C63 / 墨 #2E2A24。見出し Noto Serif JP、本文 Noto Sans JP
+   LAYOUT: 一覧 → 日記ページ。640px以下はプロパティ縦並び */
+:root{color-scheme:light dark;
+--bg:light-dark(#FDFBF6,#1C1B18);--ink:light-dark(#2E2A24,#EDE8DE);--ink2:light-dark(#3D382F,#DDD6C9);
+--sub:light-dark(#8C8375,#A79E8E);--faint:light-dark(#A79E8E,#857D70);--ph:light-dark(#B0A796,#6F685D);
+--line:light-dark(#EDE7DA,#34312B);--line2:light-dark(#F2EDE2,#2A2824);--soft:light-dark(#F3EFE6,#26241F);
+--chip:light-dark(#F0EBDF,#33302A);--chipInk:light-dark(#5F5547,#D6CCBA);--border:light-dark(#DFD8C8,#423E36);
+--green:#6F8C63;--greenSoft:light-dark(#E8EDE3,#2C3528);--greenInk:light-dark(#35462F,#C9D8C0);--link:light-dark(#4F6647,#A9C29D);
+--cover1:light-dark(#EFF2EA,#262B23);--cover2:light-dark(#E8EDE3,#21261E);
+--m-great:light-dark(#DCE6D5,#2E3B29);--m-great-ink:light-dark(#2F4228,#CFE0C4);
+--m-good:light-dark(#E8EDE3,#2C3528);--m-good-ink:light-dark(#35462F,#C9D8C0);
+--m-ok:light-dark(#F0EBDF,#35322B);--m-ok-ink:light-dark(#5F5547,#DCD2C0);
+--m-low:light-dark(#EFE6DA,#3A3129);--m-low-ink:light-dark(#6B5340,#E2CDB8);
+--m-bad:light-dark(#E8DCD2,#3D2F27);--m-bad-ink:light-dark(#5C4433,#E6CBB6);
+--serif:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);overflow-x:clip;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,.datechip:focus-within{outline:2px solid var(--green);outline-offset:2px}
+a{color:var(--link)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.loading{padding:80px 24px;text-align:center;color:var(--sub)}
+
+/* ---------- 一覧 ---------- */
+.list{max-width:1000px;margin:0 auto;padding:40px 56px 36px}
+.lhead{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.lhead h1{margin:0;font:600 32px/1.3 var(--serif)}
+.sub{margin:8px 0 0;font-size:13.5px;color:var(--sub)}
+.primary{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border:0;border-radius:10px;background:var(--green);color:#FDFBF6;font-size:15px;font-weight:500}
+.primary:hover{background:#5E7A53}
+.primary .plus{font-size:18px;line-height:1}
+.notice{margin-top:20px;background:var(--soft);border-radius:8px;padding:12px 16px;font-size:13.5px;color:var(--chipInk);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.notice button{border:1px solid var(--border);background:var(--bg);border-radius:8px;min-height:36px;padding:0 12px;font-size:13px}
+.tabs{margin-top:28px;display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:none;font-size:14px;color:var(--sub);padding:10px 12px;min-height:44px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);font-weight:500;border-bottom-color:var(--ink)}
+.thead,.row{display:grid;grid-template-columns:136px 44px 128px minmax(0,1fr) 172px;gap:16px;align-items:center}
+.thead{padding:14px 10px;font-size:12px;color:var(--faint);border-bottom:1px solid var(--line)}
+.row{width:100%;text-align:left;border:0;background:none;padding:15px 10px;border-bottom:1px solid var(--line2);border-radius:0}
+.row:hover{background:var(--soft)}
+.r-date{font-size:14px}.r-dow{font-size:13px;color:var(--sub)}
+.r-good{font-size:14px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-good.empty{color:var(--ph)}
+.r-tags{display:flex;gap:5px;overflow:hidden}
+.mchip{display:inline-flex;align-items:center;justify-content:center;min-width:50px;padding:3px 8px;border-radius:4px;font-size:13px;white-space:nowrap}
+.mchip.none{color:var(--ph);background:none;padding-left:0}
+.tag{font-size:12px;color:var(--chipInk);background:var(--chip);padding:3px 8px;border-radius:4px;white-space:nowrap}
+.tag.calm{color:var(--greenInk);background:var(--greenSoft)}
+.m-great{background:var(--m-great);color:var(--m-great-ink)}.m-good{background:var(--m-good);color:var(--m-good-ink)}
+.m-ok{background:var(--m-ok);color:var(--m-ok-ink)}.m-low{background:var(--m-low);color:var(--m-low-ink)}.m-bad{background:var(--m-bad);color:var(--m-bad-ink)}
+.empty-state{padding:40px 10px;color:var(--sub);font-size:14px;line-height:1.8}
+.more{margin:16px auto 0;display:block;border:1px solid var(--border);background:var(--bg);border-radius:10px;min-height:44px;padding:0 18px;font-size:14px}
+.summary{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--soft);border-radius:10px;padding:18px 20px}
+.card .k{font-size:12px;color:var(--sub)}
+.card .v{margin-top:8px;font:600 26px/1.3 var(--serif)}
+.card.g{background:var(--greenSoft)}.card.g .k{color:var(--link)}.card.g .v{color:var(--greenInk)}
+.foot{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--sub)}
+.foot .where{margin-right:auto}
+.link{border:0;background:none;color:var(--link);text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:0 2px;font-size:13px}
+
+/* カレンダー */
+.calnav{display:flex;align-items:center;gap:8px;padding:16px 0 10px}
+.calnav h3{margin:0 8px;font:600 18px var(--serif);min-width:9em;text-align:center}
+.iconbtn{width:44px;height:44px;border:1px solid var(--border);background:var(--bg);border-radius:10px;font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal .dh{font-size:12px;color:var(--faint);text-align:center;padding:4px 0}
+.day{aspect-ratio:1/0.82;border:1px solid var(--line);background:var(--bg);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px}
+.day .dn{font-size:12px;color:var(--sub)}
+.day .ds{font-size:17px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.day .ds.dot{width:8px;height:8px;background:var(--green);opacity:.5}
+.day.today{border:2px solid var(--green)}
+.day:disabled{opacity:.35;cursor:default}
+.day.pad{border:0;background:none}
+/* 気分の記録 */
+.chart{padding-top:20px}
+.chart h3{margin:0 0 12px;font:600 16px var(--serif)}
+.strip{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px}
+.strip span{height:34px;border-radius:4px;background:var(--line2);display:flex;align-items:center;justify-content:center;font-size:12px}
+.strip-l{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:6px}
+.bars{margin-top:28px;display:flex;flex-direction:column;gap:10px}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 48px;gap:12px;align-items:center;font-size:14px}
+.bar .t{height:22px;background:var(--line2);border-radius:4px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:4px;background:currentColor!important;opacity:.55}
+.bar .c{text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+.toptags{margin-top:28px;display:flex;gap:8px;flex-wrap:wrap}
+.toptags .tag{font-size:13px;padding:5px 10px}
+
+/* ---------- 日記ページ ---------- */
+.page{max-width:1000px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.crumb{display:flex;align-items:center;gap:8px;padding:8px 40px;border-bottom:1px solid var(--line);font-size:13px;color:var(--sub);min-height:50px}
+.crumb button{border:0;background:none;color:var(--sub);font-size:13px;min-height:40px;padding:0 6px;margin-left:-6px;border-radius:6px}
+.crumb button:hover{background:var(--soft);color:var(--ink)}
+.crumb .cur{color:var(--ink)}
+.status{margin-left:auto;font-size:12px;color:var(--faint);white-space:nowrap}
+.status.err{color:#A8573A}
+.cover{height:92px;background:linear-gradient(180deg,var(--cover1),var(--cover2));flex-shrink:0}
+.pbody{padding:0 112px;display:flex;flex-direction:column;flex-grow:1}
+.picon{width:58px;height:58px;margin-top:-29px;border-radius:14px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:28px}
+.pbody h1{margin:18px 0 0;font:600 38px/1.3 var(--serif)}
+.props{margin-top:26px;display:flex;flex-direction:column;gap:2px}
+.prop{display:flex;align-items:center;min-height:40px}
+.pk{width:180px;font-size:14px;color:var(--sub);flex-shrink:0}
+.pk small{margin-left:6px;font-size:11px;color:var(--faint)}
+.pv{font-size:14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.datechip{position:relative;padding:4px 8px;border-radius:4px;background:var(--soft);cursor:pointer}
+.datechip input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:16px}
+.prop.mood{align-items:flex-start;padding-top:6px;min-height:58px}
+.prop.mood .pk{padding-top:12px}
+.moods{gap:8px}
+.mbtn{min-width:46px;min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:light-dark(#6B6358,#B9B0A1);font-size:17px}
+.mbtn[aria-pressed=true]{border:2px solid var(--green);background:var(--greenSoft);color:var(--greenInk);font-weight:700}
+.mlabel{font-size:13px;color:var(--sub);margin-left:6px}
+.tags .tag{font-size:13px;padding:4px 10px;border:0;display:inline-flex;align-items:center;gap:6px;min-height:30px}
+.tags .tag .x{font-size:11px;opacity:.55}
+.addtag{border:0;background:none;color:var(--faint);font-size:15px;min-width:36px;min-height:36px;border-radius:6px}
+.addtag:hover{background:var(--soft)}
+.tagpop{margin:6px 0 0 180px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgb(46 42 36 / .08);max-width:440px}
+.tagpop .presets{display:flex;gap:6px;flex-wrap:wrap}
+.tagpop .presets button{border:0}
+.tagpop form{display:flex;gap:8px;margin-top:10px}
+.tagpop input{flex:1;font-size:16px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+.tagpop form button{border:0;background:var(--green);color:#FDFBF6;border-radius:8px;padding:0 14px;min-height:42px}
+.rule{height:1px;background:var(--line);margin:22px 0 26px;border:0}
+.pbody h2{margin:0 0 14px;font:600 19px var(--serif)}
+.goods{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.goods li{display:flex;gap:12px;align-items:baseline}
+.goods .n{color:var(--green);font-size:15px;flex-shrink:0;width:10px}
+textarea{font:inherit;font-size:16px;line-height:1.75;color:var(--ink);background:none;border:0;padding:2px 0;margin:0;width:100%;resize:none;overflow:hidden;border-radius:4px}
+textarea::placeholder{color:var(--ph);opacity:1}
+textarea:focus{outline:none;background:var(--soft);box-shadow:0 0 0 6px var(--soft)}
+.body{line-height:1.85;min-height:3.7em}
+/* 手書き */
+.inkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.inkhead h2{margin:0!important}
+.inktools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.inktools .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.tb{min-width:44px;min-height:44px;border:1px solid var(--border);background:var(--bg);border-radius:10px;font-size:13px;color:var(--sub);display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:0 10px}
+.tb[aria-pressed=true]{border:2px solid var(--green);background:var(--greenSoft);color:var(--greenInk)}
+.tb:disabled{opacity:.4;cursor:default}
+.tb .sw{width:18px;height:18px;border-radius:50%;display:block}
+.tb .dot{border-radius:50%;background:currentColor;display:block}
+.drawing,.drawing *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+.inkhead,.inkfoot{-webkit-user-select:none;user-select:none}
+.inkwrap{position:relative;border:1px solid var(--border);border-radius:10px;background:var(--bg);overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.inkwrap canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.inkmsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:14px;color:var(--sub);background:color-mix(in srgb,var(--bg) 80%,transparent)}
+.inkmsg:empty{display:none}
+.inkfoot{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--sub)}
+.inkfoot label{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.inkfoot input{width:20px;height:20px;accent-color:var(--green)}
+.inkfoot .confirm{display:inline-flex;gap:8px;align-items:center}
+.r-ink{color:var(--green);margin-left:6px;font-size:12px}
+.callout{margin-top:40px;display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:8px;padding:14px 16px}
+.callout p{margin:0;font-size:13.5px;line-height:1.7;color:var(--chipInk)}
+.danger{margin:22px 0 40px;font-size:13px;color:var(--faint);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.danger button{border:1px solid var(--border);background:var(--bg);border-radius:8px;min-height:38px;padding:0 12px;font-size:13px;color:var(--sub)}
+.danger button.warn{border-color:#C98F73;color:#A8573A}
+
+/* モーダル・トースト */
+.modal{position:fixed;inset:0;background:rgb(28 27 24 / .35);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal[hidden]{display:none}
+.sheet{background:var(--bg);border-radius:14px;max-width:520px;width:100%;max-height:90vh;overflow:auto;padding:26px 26px 22px}
+.sheet h2{margin:0 0 6px;font:600 20px var(--serif)}
+.sheet p{margin:8px 0;font-size:14px;color:var(--chipInk);line-height:1.7}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:14px;font-size:13px;color:var(--sub)}
+.field input{font-size:16px;border:1px solid var(--border);border-radius:8px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+.acts{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.acts .ghost{border:1px solid var(--border);background:var(--bg);border-radius:10px;min-height:44px;padding:0 16px}
+.msg{margin-top:12px;font-size:13.5px;line-height:1.6}
+.msg.err{color:#A8573A}.msg.ok{color:var(--link)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+
+@media (max-width:820px){
+  .list{padding:32px 28px}.pbody{padding:0 48px}.crumb{padding:8px 24px}
+  .thead{display:none}
+  .row{grid-template-columns:auto auto minmax(0,1fr);grid-template-areas:"d w m" "g g g" "t t t";gap:6px 10px;padding:14px 6px}
+  .r-date{grid-area:d}.r-dow{grid-area:w}.r-mood{grid-area:m;justify-self:end}.r-good{grid-area:g;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.r-tags{grid-area:t;flex-wrap:wrap}
+  .r-tags:empty{display:none}
+}
+@media (max-width:640px){
+  .list{padding:24px 18px}.lhead h1{font-size:26px}.lhead .primary{width:100%;justify-content:center}
+  .summary{grid-template-columns:minmax(0,1fr)}.card .v{font-size:22px}
+  .crumb{padding:6px 16px}.cover{height:62px}.pbody{padding:0 22px}
+  .picon{width:48px;height:48px;margin-top:-24px;border-radius:12px;font-size:24px}
+  .pbody h1{font-size:28px;margin-top:14px}
+  .props{gap:14px;margin-top:20px}
+  .prop{min-height:0}.pk{width:68px;font-size:13px}
+  .prop.mood,.prop.tagrow{flex-direction:column;align-items:stretch;gap:10px;padding:0}
+  .prop.mood .pk,.prop.tagrow .pk{width:auto;padding:0}
+  .moods{gap:7px;flex-wrap:nowrap}.mbtn{flex:1 1 0;min-height:52px;font-size:18px;padding:0}
+  .mlabel{display:none}
+  .tagpop{margin-left:0}
+  .pbody h2{font-size:17px}
+  .callout p{font-size:12.5px}
+  .bar{grid-template-columns:96px minmax(0,1fr) 36px;font-size:13px}
+  .strip span{height:26px;font-size:10px}
+  .day .ds{width:26px;height:26px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<div id="app"><p class="loading">ひらいています…</p></div>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mtitle" id="sheet"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MOODS = [
+  {k:'great', s:'◎', l:'とても良い'}, {k:'good', s:'○', l:'良い'}, {k:'ok', s:'△', l:'ふつう'},
+  {k:'low', s:'▽', l:'しんどい'}, {k:'bad', s:'×', l:'とてもしんどい'}];
+const MOOD = Object.fromEntries(MOODS.map(m => [m.k, m]));
+const PRESET_TAGS = ['おだやか','うれしい','ほっとした','ひとやすみしたい','よくわからない','そわそわ','こころぼそい','いらいら','くたくた','ねむい'];
+const CALM = new Set(['おだやか','うれしい','ほっとした','たのしい','すっきり']);
+const DOW = '日月火水木金土';
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const jp = s => { const d = parse(s); return `${d.getMonth()+1}月${d.getDate()}日`; };
+const jpFull = s => { const d = parse(s); return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`; };
+const dowOf = s => DOW[parse(s).getDay()];
+const today = () => iso(new Date());
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d); };
+const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s);
+const readJSON = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const narrow = () => matchMedia('(max-width:640px)').matches;
+
+const S = { entries:{}, ready:false, tab:'recent', shown:30, cal:today().slice(0,7), store:null, inClaude:false, notice:'', view:'list', date:null };
+const pending = new Set(), timers = {}, chains = {};
+
+const live = () => Object.values(S.entries).filter(e => e && !e.deleted && isDate(e.date)).sort((a,b) => b.date.localeCompare(a.date));
+const getLive = d => { const e = S.entries[d]; return e && !e.deleted ? e : null; };
+const isEmpty = e => !e.mood && !(e.tags||[]).length && !(e.goods||[]).some(g => g.trim()) && !(e.body||'').trim() && !e.hasInk;
+const blank = date => ({date, mood:null, tags:[], goods:['','',''], body:'', hasInk:false, updatedAt:0});
+const norm = e => ({date:e.date, mood: MOOD[e.mood] ? e.mood : null, tags: Array.isArray(e.tags) ? e.tags.map(String).slice(0,20) : [],
+  goods: [0,1,2].map(i => String((e.goods||[])[i] ?? '')), body: String(e.body ?? ''), hasInk: !!e.hasInk, updatedAt: Number(e.updatedAt) || 0, ...(e.deleted ? {deleted:true} : {})});
+function merge(a, b) { const o = {...a}; for (const k in b) if (!o[k] || (b[k].updatedAt||0) > (o[k].updatedAt||0)) o[k] = b[k]; return o; }
+
+/* ---------- 保存先 ---------- */
+function localStore() {
+  const K = 'kokoro.entries';
+  const read = () => readJSON(K) || {};
+  return { kind:'local', label:'この端末の中',
+    start(cb) { cb(read(), true); },
+    async put(e) { const m = read(); m[e.date] = e; writeJSON(K, m); },
+    async remove(d, t) { const m = read(); m[d] = {date:d, deleted:true, updatedAt:t}; writeJSON(K, m); },
+    async bulk(list) { const m = read(); list.forEach(e => m[e.date] = e); writeJSON(K, m); },
+    async getInk(d) { return readJSON('kokoro.ink.' + d); },
+    async putInk(d, v) {
+      try { v ? localStorage.setItem('kokoro.ink.' + d, JSON.stringify(v)) : localStorage.removeItem('kokoro.ink.' + d); }
+      catch { throw new Error('この端末の保存できる量がいっぱいです。GitHubにつなぐと、たくさん残せます。'); }
+    },
+    all: read };
+}
+
+async function claudeStore() {
+  let db = null;
+  try { db = await window.claude.use('db'); } catch {}
+  if (!db) return null;
+  const col = db.collection('entries');
+  const clone = v => JSON.parse(JSON.stringify(v));
+  return { kind:'claude', label:'Claude（あなた専用）',
+    start(cb) {
+      const t = setTimeout(() => setNotice('保存先にまだつながっていません。通信状況を確認してください。'), 10000);
+      col.onSnapshot(s => {
+        if (!s.metadata.fromCache) { clearTimeout(t); if (S.notice.startsWith('保存先に')) setNotice(''); }
+        const m = {}; s.docs.forEach(d => { const v = d.data(); if (v) m[d.id] = norm({...clone(v), date:d.id}); });
+        cb(m, true);
+      }, e => { clearTimeout(t); setNotice('保存先との接続が切れました（' + e.code + '）。ページを開き直してください。'); });
+    },
+    put: e => col.doc(e.date).set(e),
+    remove: d => col.doc(d).delete(),
+    async bulk(list) { for (const e of list) e.deleted ? await col.doc(e.date).delete() : await col.doc(e.date).set(e); },
+    async getInk(d) { const s = await db.doc('ink/' + d).get(); if (!s.exists) return null; try { return JSON.parse(s.data().d); } catch { return null; } },
+    async putInk(d, v) {
+      const ref = db.doc('ink/' + d);
+      if (!v) return ref.delete();
+      const str = JSON.stringify(v);
+      if (str.length > 240000) throw new Error('この日の手書きが多すぎて保存できません。続きは別の日のページに書いてください。');
+      await ref.set({d:str, updatedAt:Date.now()});
+    } };
+}
+
+const FILE = 'diary.json';
+const enc = s => { const b = new TextEncoder().encode(s); let bin = ''; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(bin); };
+const dec = s => new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g, '')), c => c.charCodeAt(0)));
+function ghError(status) {
+  if (status === 401) return '鍵（トークン）が正しくないか、期限が切れています。';
+  if (status === 403) return '鍵に書き込みの権限がないか、一時的に回数制限にかかっています。';
+  if (status === 404) return 'リポジトリが見つかりません。名前と、鍵で選んだリポジトリを確かめてください。';
+  return 'GitHubとの通信に失敗しました（' + status + '）。';
+}
+function ghApi(cfg, p, o = {}) {
+  return fetch('https://api.github.com/repos/' + encodeURIComponent(cfg.owner) + '/' + encodeURIComponent(cfg.repo) + p, {
+    cache:'no-store', ...o,
+    headers:{ 'Authorization':'Bearer ' + cfg.token, 'Accept':'application/vnd.github+json', 'X-GitHub-Api-Version':'2022-11-28', ...(o.body ? {'Content-Type':'application/json'} : {}) } });
+}
+function ghStore(cfg) {
+  const CK = 'kokoro.ghcache';
+  const cache = readJSON(CK) || {entries:{}, dirty:false};
+  const save = () => writeJSON(CK, cache);
+  let sha = null, running = null, again = false, changed = new Set(), listener = null;
+  async function pull() {
+    const r = await ghApi(cfg, '/contents/' + FILE);
+    if (r.status === 404) { sha = null; return {}; }
+    if (!r.ok) throw new Error(ghError(r.status));
+    const j = await r.json(); sha = j.sha;
+    let text = j.content;
+    if (!text && j.sha) { const b = await ghApi(cfg, '/git/blobs/' + j.sha); if (!b.ok) throw new Error(ghError(b.status)); text = (await b.json()).content; }
+    const d = JSON.parse(dec(text || '') || '{}');
+    const out = {}; for (const k in (d.entries || {})) if (isDate(k)) out[k] = norm({...d.entries[k], date:k});
+    return out;
+  }
+  async function pushOnce() {
+    for (let i = 0; i < 4; i++) {
+      const remote = await pull();
+      cache.entries = merge(remote, cache.entries); save();
+      const sorted = Object.fromEntries(Object.keys(cache.entries).sort().map(k => [k, cache.entries[k]]));
+      const days = [...changed].sort().map(jp); changed.clear();
+      const body = { message: days.length ? '日記を更新（' + days.slice(0,3).join('、') + (days.length > 3 ? ' ほか' : '') + '）' : '日記を更新',
+        content: enc(JSON.stringify({app:'kokoro-diary', version:1, entries:sorted}, null, 1)), ...(sha ? {sha} : {}) };
+      const r = await ghApi(cfg, '/contents/' + FILE, {method:'PUT', body:JSON.stringify(body)});
+      if (r.ok) { sha = (await r.json()).content.sha; cache.dirty = false; save(); return; }
+      if (r.status !== 409 && r.status !== 422) throw new Error(ghError(r.status));
+    }
+    throw new Error('ほかの端末と同時に保存が重なりました。少し待ってからもう一度ひらいてください。');
+  }
+  async function push() {
+    if (running) { again = true; return running; }
+    running = (async () => { try { do { again = false; await pushOnce(); } while (again); } finally { running = null; } })();
+    return running;
+  }
+  const QK = 'kokoro.inkq', inkSha = {}, inkRun = {};
+  const inkPath = d => '/contents/ink/' + d + '.json';
+  async function inkGet(d) {
+    const r = await ghApi(cfg, inkPath(d));
+    if (r.status === 404) { inkSha[d] = null; return null; }
+    if (!r.ok) throw new Error(ghError(r.status));
+    const j = await r.json(); inkSha[d] = j.sha;
+    let text = j.content;
+    if (!text && j.sha) { const b = await ghApi(cfg, '/git/blobs/' + j.sha); if (!b.ok) throw new Error(ghError(b.status)); text = (await b.json()).content; }
+    return JSON.parse(dec(text || '') || 'null');
+  }
+  async function inkPutOnce(d, v) {
+    for (let i = 0; i < 4; i++) {
+      if (!(d in inkSha)) await inkGet(d);
+      const sha = inkSha[d];
+      let r;
+      if (!v) {
+        if (!sha) return;
+        r = await ghApi(cfg, inkPath(d), {method:'DELETE', body:JSON.stringify({message:'手書きを消去（' + jp(d) + '）', sha})});
+        if (r.ok) { inkSha[d] = null; return; }
+      } else {
+        r = await ghApi(cfg, inkPath(d), {method:'PUT', body:JSON.stringify({message:'手書きを更新（' + jp(d) + '）', content:enc(JSON.stringify(v)), ...(sha ? {sha} : {})})});
+        if (r.ok) { inkSha[d] = (await r.json()).content.sha; return; }
+      }
+      if (r.status === 404 && !v) { inkSha[d] = null; return; }
+      if (r.status !== 409 && r.status !== 422) throw new Error(ghError(r.status));
+      delete inkSha[d];
+    }
+    throw new Error('ほかの端末と同時に保存が重なりました。少し待ってから開き直してください。');
+  }
+  const queue = () => readJSON(QK) || {};
+  async function inkPut(d, v) {
+    const q = queue(); q[d] = v; try { localStorage.setItem(QK, JSON.stringify(q)); } catch {}
+    const run = (inkRun[d] || Promise.resolve()).catch(() => {}).then(() => inkPutOnce(d, v));
+    inkRun[d] = run;
+    try { await run; } catch (err) { err.local = true; throw err; }
+    const q2 = queue(); if (JSON.stringify(q2[d]) === JSON.stringify(v)) { delete q2[d]; writeJSON(QK, q2); }
+  }
+  async function inkRetry() {
+    const q = queue();
+    for (const d of Object.keys(q)) { await inkPutOnce(d, q[d]); const q2 = queue(); if (JSON.stringify(q2[d]) === JSON.stringify(q[d])) { delete q2[d]; writeJSON(QK, q2); } }
+  }
+  async function refresh() {
+    try {
+      const remote = await pull();
+      cache.entries = merge(remote, cache.entries); save();
+      listener && listener(cache.entries, false);
+      if (Object.keys(queue()).length) await inkRetry();
+      if (cache.dirty) { await push(); setStatus('saved'); }
+      if (S.notice.startsWith('GitHub')) setNotice('');
+    } catch (err) { setNotice('GitHubにつながりません：' + err.message + ' 書いた内容はこの端末に残っていて、つながったときに送ります。'); }
+  }
+  const local = async e => {
+    cache.entries[e.date] = e; cache.dirty = true; changed.add(e.date); save();
+    try { await push(); } catch (err) { err.local = true; throw err; }
+  };
+  return { kind:'github', label:'GitHub（' + cfg.owner + '/' + cfg.repo + '）',
+    start(cb) {
+      listener = cb; cb(cache.entries, false); refresh();
+      addEventListener('online', refresh);
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !pending.size) refresh(); });
+    },
+    put: local,
+    remove: (d, t) => local({date:d, deleted:true, updatedAt:t}),
+    async bulk(list) { list.forEach(e => { cache.entries[e.date] = e; changed.add(e.date); }); cache.dirty = true; save(); await push(); },
+    async seed(map) { cache.entries = merge(cache.entries, map); cache.dirty = true; save(); },
+    async getInk(d) { const q = queue(); if (d in q) return q[d]; return inkGet(d); },
+    putInk: inkPut };
+}
+
+function applyRemote(m, authoritative) {
+  const next = authoritative ? {} : {...S.entries};
+  for (const k in m) next[k] = m[k];
+  for (const k in S.entries) {
+    const l = S.entries[k], r = m[k];
+    if (pending.has(k) || (!authoritative && l && (!r || (l.updatedAt||0) > (r.updatedAt||0)))) next[k] = l;
+  }
+  const cur = S.view === 'entry' ? S.date : null;
+  const before = cur && S.entries[cur];
+  S.entries = next;
+  if (!S.ready) return;
+  if (S.view === 'list') renderList();
+  else if (cur && !pending.has(cur) && !INK.dirty && !INK.cur && next[cur] !== before && (next[cur]?.updatedAt || 0) > (before?.updatedAt || 0) && !document.activeElement?.matches('textarea,input')) renderEntry();
+}
+
+/* ---------- 保存の流れ ---------- */
+function touch(e) {
+  e.updatedAt = Date.now(); S.entries[e.date] = e; pending.add(e.date);
+  setStatus('saving'); clearTimeout(timers[e.date]);
+  timers[e.date] = setTimeout(() => flush(e.date), 700);
+}
+function flush(date) {
+  clearTimeout(timers[date]); delete timers[date];
+  chains[date] = (chains[date] || Promise.resolve()).then(async () => {
+    const e = S.entries[date]; if (!e) return;
+    try {
+      if (e.deleted || isEmpty(e)) { await S.store.remove(date, e.updatedAt); if (!e.deleted && S.entries[date] === e) S.entries[date] = {date, deleted:true, updatedAt:e.updatedAt}; }
+      else await S.store.put(norm(e));
+      if (!timers[date]) pending.delete(date);
+      if (!Object.keys(timers).length) setStatus('saved');
+    } catch (err) {
+      if (!timers[date]) pending.delete(date);
+      setStatus(err.local ? 'local' : 'error', err.message);
+    }
+  });
+  return chains[date];
+}
+const flushAll = () => Object.keys(timers).forEach(flush);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { flushAll(); inkFlush(); } });
+addEventListener('pagehide', () => { flushAll(); inkFlush(); });
+
+let lastStatus = '';
+function setStatus(kind, detail) {
+  lastStatus = kind === 'saving' ? '保存中…' : kind === 'saved' ? '保存しました' : kind === 'local' ? 'この端末に保存（GitHubへはあとで送ります）' : '保存できませんでした';
+  const el = $('#status'); if (!el) return;
+  el.textContent = lastStatus; el.className = 'status' + (kind === 'error' || kind === 'local' ? ' err' : '');
+  el.title = detail || '';
+  if (kind === 'error' && detail) toast(detail);
+}
+function setNotice(t) { S.notice = t; if (S.ready && S.view === 'list') renderList(); }
+let toastT;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+
+/* ---------- 画面の切り替え ---------- */
+function go(date) { flushAll(); inkFlush(); location.hash = date ? 'd-' + date : 'list'; }
+function route() {
+  const h = location.hash.slice(1);
+  if (h.startsWith('d-') && isDate(h.slice(2))) { S.view = 'entry'; S.date = h.slice(2); renderEntry(); }
+  else { S.view = 'list'; S.date = null; renderList(); }
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', () => { if (S.ready) route(); });
+
+/* ---------- 一覧 ---------- */
+const mchip = k => MOOD[k] ? `<span class="mchip m-${k}">${MOOD[k].s} ${MOOD[k].l}</span>` : '<span class="mchip none">—</span>';
+const tagHTML = t => `<span class="tag${CALM.has(t) ? ' calm' : ''}">${esc(t)}</span>`;
+function rowsHTML(list, emptyText) {
+  if (!list.length) return `<p class="empty-state">${emptyText}</p>`;
+  const rows = list.slice(0, S.shown).map(e => {
+    const g = (e.goods || []).find(x => x.trim());
+    return `<button class="row" data-open="${e.date}" aria-label="${jp(e.date)}の日記をひらく">
+      <span class="r-date">${jp(e.date)}${e.hasInk && g ? '<span class="r-ink" title="手書きあり">✎</span>' : ''}</span><span class="r-dow">${dowOf(e.date)}</span><span class="r-mood">${mchip(e.mood)}</span>
+      <span class="r-good${g ? '' : ' empty'}">${g ? esc(g) : e.hasInk ? '✎ 手書きの日' : '（気分だけの日）'}</span><span class="r-tags">${(e.tags||[]).slice(0,3).map(tagHTML).join('')}</span></button>`;
+  }).join('');
+  const more = list.length > S.shown ? `<button class="more" data-act="more">もっと見る（あと${list.length - S.shown}日）</button>` : '';
+  return `<div class="thead" aria-hidden="true"><div>日付</div><div>曜</div><div>気分</div><div>嬉しかったこと ①</div><div>感情タグ</div></div>${rows}${more}`;
+}
+function calendarHTML(all) {
+  const [y, m] = S.cal.split('-').map(Number);
+  const first = new Date(y, m-1, 1), days = new Date(y, m, 0).getDate(), t = today();
+  let cells = DOW.split('').map(d => `<div class="dh">${d}</div>`).join('');
+  for (let i = 0; i < first.getDay(); i++) cells += '<div class="day pad"></div>';
+  for (let d = 1; d <= days; d++) {
+    const ds = `${y}-${pad(m)}-${pad(d)}`, e = getLive(ds), fut = ds > t;
+    const mark = e ? (e.mood ? `<span class="ds m-${e.mood}">${MOOD[e.mood].s}</span>` : '<span class="ds dot"></span>') : '<span class="ds"></span>';
+    cells += `<button class="day${ds === t ? ' today' : ''}" data-open="${ds}" ${fut ? 'disabled' : ''} aria-label="${m}月${d}日${e ? (e.mood ? '、' + MOOD[e.mood].l : '、記録あり') : ''}"><span class="dn">${d}</span>${mark}</button>`;
+  }
+  const atNow = S.cal >= t.slice(0,7);
+  return `<div class="calnav"><button class="iconbtn" data-cal="-1" aria-label="前の月">‹</button><h3>${y}年${m}月</h3><button class="iconbtn" data-cal="1" aria-label="次の月" ${atNow ? 'disabled' : ''}>›</button></div><div class="cal">${cells}</div>`;
+}
+function moodChartHTML(all) {
+  const t = today(); let strip = '';
+  const counts = Object.fromEntries(MOODS.map(m => [m.k, 0])); const tagc = {};
+  for (let i = 29; i >= 0; i--) {
+    const d = addDays(t, -i), e = getLive(d);
+    strip += e && e.mood ? `<span class="m-${e.mood}" title="${jp(d)} ${MOOD[e.mood].l}">${MOOD[e.mood].s}</span>` : `<span title="${jp(d)}"></span>`;
+    if (e) { if (e.mood) counts[e.mood]++; (e.tags||[]).forEach(x => tagc[x] = (tagc[x]||0) + 1); }
+  }
+  const max = Math.max(1, ...Object.values(counts));
+  const bars = MOODS.map(m => `<div class="bar"><span>${m.s} ${m.l}</span><span class="t"><i class="m-${m.k}" style="width:${counts[m.k] / max * 100}%"></i></span><span class="c">${counts[m.k]}日</span></div>`).join('');
+  const top = Object.entries(tagc).sort((a,b) => b[1] - a[1]).slice(0, 8);
+  return `<div class="chart"><h3>この30日</h3><div class="strip">${strip}</div><div class="strip-l"><span>${jp(addDays(t,-29))}</span><span>今日</span></div>
+    <div class="bars">${bars}</div>
+    ${top.length ? `<h3 style="margin-top:32px">よく出てきた気持ち</h3><div class="toptags">${top.map(([k,n]) => `<span class="tag${CALM.has(k) ? ' calm' : ''}">${esc(k)} ${n}</span>`).join('')}</div>` : ''}</div>`;
+}
+function summaryHTML(all) {
+  const t = today(), from = addDays(t, -29), c = {};
+  all.filter(e => e.date >= from && e.mood).forEach(e => c[e.mood] = (c[e.mood]||0) + 1);
+  const top = Object.entries(c).sort((a,b) => b[1] - a[1] || MOODS.findIndex(m => m.k === a[0]) - MOODS.findIndex(m => m.k === b[0]))[0];
+  const ym = t.slice(0,7), [y, m] = ym.split('-').map(Number);
+  const written = all.filter(e => e.date.startsWith(ym)).length;
+  const goods = all.reduce((n, e) => n + (e.goods||[]).filter(g => g.trim()).length, 0);
+  return `<section class="summary" aria-label="まとめ">
+    <div class="card"><div class="k">この1か月の気分</div><div class="v">${top ? MOOD[top[0]].s + ' 寄り' : '—'}</div></div>
+    <div class="card"><div class="k">${m}月に書いた日</div><div class="v">${written} / ${new Date(y, m, 0).getDate()}</div></div>
+    <div class="card g"><div class="k">集まった「嬉しかったこと」</div><div class="v">${goods} こ</div></div></section>`;
+}
+function renderList() {
+  const all = live(), hasToday = !!getLive(today());
+  const tabs = [['recent','最近'],['calendar','カレンダー'],['good','良かった日だけ'],['mood','気分の記録']];
+  let body;
+  if (S.tab === 'recent') body = rowsHTML(all, 'まだ記録はありません。「今日を書く」から、気分をひとつ押すだけでも記録になります。');
+  else if (S.tab === 'good') body = rowsHTML(all.filter(e => e.mood === 'great' || e.mood === 'good'), '◎ か ○ を選んだ日が、ここに並びます。');
+  else if (S.tab === 'calendar') body = calendarHTML(all);
+  else body = moodChartHTML(all);
+  const setupBtn = S.inClaude ? '' : `<button class="link" data-act="settings">保存先の設定</button>`;
+  const localHint = S.store && S.store.kind === 'local' && !S.inClaude && !S.notice
+    ? `<div class="notice"><span>いまは、この端末の中だけに保存しています。GitHubにつなぐと、iPadとスマホで同じ日記が見られます。</span><button data-act="settings">GitHubにつなぐ</button></div>` : '';
+  $('#app').innerHTML = `<div class="list">
+    <header class="lhead"><div><h1>🌿 こころの日記</h1><p class="sub">${all.length ? all.length + '日ぶん。1日も欠かさなくていい記録。' : '1日も欠かさなくていい記録。'}</p></div>
+    <button class="primary" data-open="${today()}">${hasToday ? '今日の日記をひらく' : '<span class="plus" aria-hidden="true">＋</span>今日を書く'}</button></header>
+    ${S.notice ? `<div class="notice" role="status"><span>${esc(S.notice)}</span></div>` : localHint}
+    <nav class="tabs" role="tablist">${tabs.map(([k,l]) => `<button role="tab" aria-selected="${S.tab === k}" data-tab="${k}">${l}</button>`).join('')}</nav>
+    <section>${body}</section>
+    ${summaryHTML(all)}
+    <footer class="foot"><span class="where">保存先：${esc(S.store ? S.store.label : '確認中')}</span>
+      <button class="link" data-act="export-json">書き出す（バックアップ）</button>
+      <button class="link" data-act="export-md">読みやすい文章で書き出す</button>
+      <button class="link" data-act="import">読み込む</button>${setupBtn}</footer></div>`;
+}
+
+/* ---------- 日記ページ ---------- */
+function renderEntry() {
+  const d = S.date, e = getLive(d) ? JSON.parse(JSON.stringify(getLive(d))) : blank(d);
+  e.goods = [0,1,2].map(i => e.goods[i] || '');
+  S.cur = e;
+  const n = narrow();
+  $('#app').innerHTML = `<article class="page">
+    <nav class="crumb" aria-label="現在地"><button data-act="home">こころの日記</button><span aria-hidden="true">/</span><span class="cur">${jp(d)}</span><span class="status" id="status" aria-live="polite"></span></nav>
+    <div class="cover"></div>
+    <div class="pbody">
+      <div class="picon" aria-hidden="true">🌿</div>
+      <h1>${jp(d)}</h1>
+      <div class="props">
+        <div class="prop"><div class="pk">日付</div><div class="pv"><label class="datechip"><span>${jpFull(d)}</span><input type="date" id="dateIn" value="${d}" max="${today()}" aria-label="日付を変える"></label></div></div>
+        <div class="prop"><div class="pk">曜日<small>自動</small></div><div class="pv">${dowOf(d)}</div></div>
+        <div class="prop mood"><div class="pk" id="moodk">気分</div><div class="pv moods" role="group" aria-labelledby="moodk">
+          ${MOODS.map(m => `<button type="button" class="mbtn" data-mood="${m.k}" aria-pressed="${e.mood === m.k}" title="${m.l}"><span aria-hidden="true">${m.s}</span><span class="vh">${m.l}</span></button>`).join('')}
+          <span class="mlabel" id="mlabel">${e.mood ? MOOD[e.mood].l : ''}</span></div></div>
+        <div class="prop tagrow"><div class="pk">感情タグ</div><div class="pv tags" id="tags"></div></div>
+      </div>
+      <div class="tagpop" id="tagpop" hidden></div>
+      <hr class="rule">
+      <h2>嬉しかったこと</h2>
+      <ol class="goods">${e.goods.map((g, i) => `<li><span class="n" aria-hidden="true">${i+1}</span><textarea rows="1" data-good="${i}" aria-label="嬉しかったこと ${i+1}" placeholder="［ここに書く］">${esc(g)}</textarea></li>`).join('')}</ol>
+      <hr class="rule" style="margin:26px 0">
+      <h2>今日のこと</h2>
+      <textarea class="body" id="bodyIn" rows="2" aria-label="今日のこと" placeholder="${n ? '［文章にならなくても］' : '［思いついたことを、文章になっていなくても］'}">${esc(e.body)}</textarea>
+      <hr class="rule" style="margin:30px 0 22px">
+      <div class="inkhead"><h2>手書き</h2><div class="inktools" role="toolbar" aria-label="手書きの道具" id="inktools"></div></div>
+      <div class="inkwrap"><canvas id="ink" aria-label="手書きの欄。Apple Pencilや指で書けます"></canvas><div class="inkmsg" id="inkmsg"></div></div>
+      <div class="inkfoot" id="inkfoot"></div>
+      <div class="callout"><span aria-hidden="true">🍵</span><p>${n ? '気分をタップしただけで閉じていい。' : '書けない日は、気分をタップしただけで閉じていい。空欄のまま残しても、この日記は何も言わない。'}</p></div>
+      <div class="danger" id="danger">${getLive(d) ? '<button data-act="del">この日の記録を消す</button>' : ''}</div>
+    </div></article>`;
+  renderTags();
+  document.querySelectorAll('textarea').forEach(grow);
+  inkOpen(d, e.hasInk);
+  if (lastStatus && pending.size) setStatus('saving');
+}
+function grow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+function renderTags() {
+  const e = S.cur;
+  $('#tags').innerHTML = e.tags.map((t, i) => `<button type="button" class="tag${CALM.has(t) ? ' calm' : ''}" data-untag="${i}" aria-label="${esc(t)}を外す">${esc(t)}<span class="x" aria-hidden="true">×</span></button>`).join('')
+    + `<button type="button" class="addtag" data-act="tagpop" aria-label="感情タグを足す" aria-expanded="${!$('#tagpop')?.hidden}">＋</button>`;
+}
+function openTagPop() {
+  const pop = $('#tagpop'), e = S.cur;
+  const rest = PRESET_TAGS.filter(t => !e.tags.includes(t));
+  pop.innerHTML = `<div class="presets">${rest.map(t => `<button type="button" class="tag${CALM.has(t) ? ' calm' : ''}" data-addtag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+    <form id="tagform"><input id="tagIn" maxlength="20" placeholder="ほかの言葉で" aria-label="新しい感情タグ"><button>足す</button></form>`;
+  pop.hidden = false; renderTags();
+}
+function closeTagPop() { const p = $('#tagpop'); if (p && !p.hidden) { p.hidden = true; renderTags(); } }
+function addTag(t) {
+  t = t.trim().slice(0, 20); const e = S.cur;
+  if (!t || e.tags.includes(t)) return;
+  e.tags.push(t); touch(e); renderTags(); if (!$('#tagpop').hidden) openTagPop();
+}
+
+/* ---------- 手書き ---------- */
+// 線は「点の並び」で残す。座標は幅1000の単位、筆圧は1〜10。差分を文字列にして小さく保存する
+const INK_COLORS = [null, '#6F8C63', '#B5774F'];
+const INK_COLOR_NAMES = ['墨', 'みどり', 'つち'];
+const INK_W = [2.4, 4.2, 7.5];
+const INK_W_NAMES = ['細い', 'ふつう', '太い'];
+const INK = { date:null, data:{h:600, strokes:[]}, loaded:false, undo:[], tool:'pen', color:0, w:1, finger:true, penSeen:false, cur:null, pid:null, mode:null, timer:null, dirty:false, confirm:false };
+const inkCache = {}, inkChain = {};
+{ const p = readJSON('kokoro.inkprefs'); if (p) { INK.color = (p.color | 0) % 3; INK.w = (p.w ?? 1) % 3; if (p.penSeen) { INK.penSeen = true; INK.finger = !!p.finger; } } }
+const inkPrefs = () => writeJSON('kokoro.inkprefs', {color:INK.color, w:INK.w, penSeen:INK.penSeen, finger:INK.finger});
+function encStroke(pts) { let px = 0, py = 0, pp = 0; const o = []; for (const [x, y, p] of pts) { o.push(x - px, y - py, p - pp); px = x; py = y; pp = p; } return o.join(','); }
+function decStroke(s) { const a = String(s).split(',').map(Number), pts = []; let x = 0, y = 0, p = 0; for (let i = 0; i + 2 < a.length; i += 3) { x += a[i]; y += a[i+1]; p += a[i+2]; pts.push([x, y, p]); } return pts; }
+const inkOut = d => d.strokes.length ? {v:1, h:d.h, s:d.strokes.map(s => [s.c, s.w, encStroke(s.pts)])} : null;
+function inkIn(v) {
+  if (!v || !Array.isArray(v.s)) return {h:600, strokes:[]};
+  return {h:Math.min(3000, Math.max(600, Number(v.h) || 600)), strokes:v.s.map(([c, w, p]) => ({c:(c | 0) % 3, w:(w | 0) % 3, pts:decStroke(p)})).filter(s => s.pts.length)};
+}
+function inkOpen(d, has) {
+  clearTimeout(INK.timer);
+  Object.assign(INK, {date:d, undo:[], cur:null, pid:null, mode:null, dirty:false, confirm:false, tool:'pen', cv:$('#ink')});
+  INK.ctx = INK.cv.getContext('2d');
+  ['pointerdown','pointermove','pointerup','pointercancel'].forEach(t => INK.cv.addEventListener(t, inkPointer));
+  // iPadが「2回トントン」や長押しを文字の選択・コピーのメニューと受け取らないようにする
+  const stop = ev => { if (ev.cancelable) ev.preventDefault(); };
+  ['touchstart','touchmove','touchend','contextmenu','selectstart','dblclick'].forEach(t => INK.cv.addEventListener(t, stop, {passive:false}));
+  const ready = v => { INK.data = inkIn(v); INK.loaded = true; inkTools(); inkResize(); };
+  if (!has) return ready(null);
+  if (d in inkCache) return ready(inkCache[d]);
+  INK.loaded = false; INK.data = {h:600, strokes:[]}; inkTools(); inkResize();
+  $('#inkmsg').textContent = '手書きを読み込んでいます…';
+  S.store.getInk(d).then(v => {
+    inkCache[d] = v;
+    if (INK.date !== d || S.view !== 'entry' || !$('#ink')) return;
+    $('#inkmsg').textContent = ''; ready(v);
+  }).catch(() => { if (INK.date === d && $('#inkmsg')) $('#inkmsg').textContent = '手書きを読み込めませんでした。通信状況を確かめて、開き直してください。'; });
+}
+function inkResize() {
+  const cv = INK.cv; if (!cv || !cv.isConnected) return;
+  const W = cv.parentElement.clientWidth || 600, H = Math.round(W * INK.data.h / 1000), r = devicePixelRatio || 1;
+  cv.style.height = H + 'px'; cv.width = Math.round(W * r); cv.height = Math.round(H * r);
+  INK.k = cv.width / 1000; inkRedraw();
+}
+const inkColor = c => INK_COLORS[c] || getComputedStyle(document.body).color;
+function inkRedraw() {
+  const {ctx, cv, k} = INK;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.save(); ctx.globalAlpha = .12; ctx.strokeStyle = inkColor(0); ctx.lineWidth = Math.max(1, k * .8);
+  for (let y = 50; y < INK.data.h; y += 50) { ctx.beginPath(); ctx.moveTo(0, y * k); ctx.lineTo(cv.width, y * k); ctx.stroke(); }
+  ctx.restore();
+  INK.data.strokes.forEach(s => inkDraw(s, 0));
+}
+function inkDraw(s, from) {
+  const {ctx, k} = INK, p = s.pts, base = INK_W[s.w] || INK_W[1];
+  ctx.strokeStyle = ctx.fillStyle = inkColor(s.c); ctx.lineCap = ctx.lineJoin = 'round';
+  if (p.length === 1) { const [x, y, pr] = p[0]; ctx.beginPath(); ctx.arc(x * k, y * k, base * k * (.35 + pr * .095) / 2, 0, 7); ctx.fill(); return; }
+  for (let i = Math.max(1, from); i < p.length; i++) {
+    const a = p[i-1], b = p[i];
+    ctx.lineWidth = base * k * (.35 + (a[2] + b[2]) * .0475);
+    ctx.beginPath(); ctx.moveTo(a[0] * k, a[1] * k); ctx.lineTo(b[0] * k, b[1] * k); ctx.stroke();
+  }
+}
+function inkPt(e) {
+  const r = INK.cv.getBoundingClientRect(), s = 1000 / r.width;
+  const p = e.pointerType === 'pen' ? Math.max(1, Math.min(10, Math.round((e.pressure || .5) * 10))) : 5;
+  return [Math.round((e.clientX - r.left) * s), Math.round((e.clientY - r.top) * s), p];
+}
+function inkPointer(e) {
+  if (e.type === 'pointerdown') {
+    if (INK.pid !== null) return;
+    if (e.pointerType === 'pen' && !INK.penSeen) { INK.penSeen = true; INK.finger = false; inkPrefs(); inkTools(); }
+    INK.pid = e.pointerId; try { INK.cv.setPointerCapture(e.pointerId); } catch {} e.preventDefault();
+    clearTimeout(INK.selT); document.documentElement.classList.add('drawing');
+    try { getSelection().removeAllRanges(); } catch {}
+    if (document.activeElement && document.activeElement.matches('textarea,input')) document.activeElement.blur();
+    if (!INK.loaded || (e.pointerType === 'touch' && !INK.finger)) { INK.mode = 'scroll'; INK.sy = e.clientY; return; }
+    INK.before = INK.data.strokes;
+    if (INK.tool === 'eraser') { INK.mode = 'erase'; INK.erased = false; inkErase(inkPt(e)); return; }
+    INK.mode = 'draw'; INK.cur = {c:INK.color, w:INK.w, pts:[inkPt(e)]};
+    INK.data.strokes = [...INK.data.strokes, INK.cur]; inkDraw(INK.cur, 0);
+    return;
+  }
+  if (e.pointerId !== INK.pid) return;
+  if (e.type === 'pointermove') {
+    e.preventDefault();
+    if (INK.mode === 'scroll') { scrollBy(0, INK.sy - e.clientY); INK.sy = e.clientY; return; }
+    const evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+    for (const x of evs.length ? evs : [e]) {
+      const q = inkPt(x);
+      if (INK.mode === 'erase') { inkErase(q); continue; }
+      const s = INK.cur; if (!s) return;
+      const l = s.pts[s.pts.length - 1];
+      if (Math.abs(q[0] - l[0]) + Math.abs(q[1] - l[1]) < 2) continue;
+      s.pts.push(q); inkDraw(s, s.pts.length - 1);
+    }
+    return;
+  }
+  const mode = INK.mode; INK.pid = null; INK.mode = null;
+  INK.selT = setTimeout(() => document.documentElement.classList.remove('drawing'), 800);
+  try { getSelection().removeAllRanges(); } catch {}
+  if (mode === 'draw') { INK.cur = null; INK.undo.push(INK.before); inkChanged(); }
+  else if (mode === 'erase' && INK.erased) { INK.undo.push(INK.before); inkChanged(); }
+}
+function inkErase([x, y]) {
+  const R = 14, keep = INK.data.strokes.filter(s => !s.pts.some(([px, py]) => (px - x) ** 2 + (py - y) ** 2 < R * R));
+  if (keep.length !== INK.data.strokes.length) { INK.data.strokes = keep; INK.erased = true; inkRedraw(); }
+}
+function inkChanged() {
+  INK.dirty = true; INK.confirm = false; if (INK.undo.length > 60) INK.undo.shift();
+  inkTools();
+  const e = S.cur;
+  if (e && e.date === INK.date) { e.hasInk = INK.data.strokes.length > 0; touch(e); }
+  clearTimeout(INK.timer); INK.timer = setTimeout(inkFlush, 1200);
+}
+function inkFlush() {
+  clearTimeout(INK.timer);
+  if (!INK.dirty) return;
+  INK.dirty = false;
+  const d = INK.date, v = inkOut(INK.data); inkCache[d] = v;
+  setStatus('saving');
+  inkChain[d] = (inkChain[d] || Promise.resolve()).then(() => S.store.putInk(d, v))
+    .then(() => { if (!Object.keys(timers).length && !INK.dirty) setStatus('saved'); }, err => setStatus(err.local ? 'local' : 'error', err.message));
+  return inkChain[d];
+}
+function inkTools() {
+  const tb = $('#inktools'); if (!tb) return;
+  tb.innerHTML = INK_COLORS.map((c, i) => `<button type="button" class="tb" data-ink-color="${i}" aria-pressed="${INK.color === i}" title="${INK_COLOR_NAMES[i]}" aria-label="ペン：${INK_COLOR_NAMES[i]}"><span class="sw" style="background:${c || 'var(--ink)'}"></span></button>`).join('')
+    + '<span class="sep" aria-hidden="true"></span>'
+    + INK_W.map((w, i) => `<button type="button" class="tb" data-ink-w="${i}" aria-pressed="${INK.w === i}" title="${INK_W_NAMES[i]}" aria-label="線の太さ：${INK_W_NAMES[i]}"><span class="dot" style="width:${4 + i * 4}px;height:${4 + i * 4}px"></span></button>`).join('')
+    + '<span class="sep" aria-hidden="true"></span>'
+    + `<button type="button" class="tb" data-act="ink-pen" aria-pressed="${INK.tool === 'pen'}">✎ ペン</button>`
+    + `<button type="button" class="tb" data-act="ink-eraser" aria-pressed="${INK.tool === 'eraser'}">消しゴム</button>`
+    + `<button type="button" class="tb" data-act="ink-undo" ${INK.undo.length ? '' : 'disabled'}>戻す</button>`;
+  $('#inkfoot').innerHTML = `<button type="button" class="tb" data-act="ink-grow" ${INK.data.h >= 3000 || !INK.loaded ? 'disabled' : ''}>＋ 下に広げる</button>`
+    + `<label><input type="checkbox" id="fingerDraw" ${INK.finger ? 'checked' : ''}> 指でも書く</label>`
+    + (INK.confirm ? '<span class="confirm">手書きを全部消しますか？<button type="button" class="tb" data-act="ink-clear-yes">消す</button><button type="button" class="tb" data-act="ink-clear-no">やめる</button></span>'
+      : (INK.data.strokes.length ? '<button type="button" class="link" data-act="ink-clear">手書きを全部消す</button>' : ''));
+}
+async function inkAll(list) {
+  const out = {};
+  for (const e of list) if (e.hasInk) out[e.date] = e.date in inkCache ? inkCache[e.date] : await S.store.getInk(e.date);
+  return out;
+}
+
+/* ---------- 設定（GitHub） ---------- */
+function openSettings() {
+  const cfg = readJSON('kokoro.gh');
+  const connected = S.store && S.store.kind === 'github';
+  $('#sheet').innerHTML = `<h2 id="mtitle">保存先の設定</h2>
+    ${connected ? `<p>いまは <b>${esc(cfg.owner)}/${esc(cfg.repo)}</b> に保存しています。</p>` : '<p>GitHubの非公開リポジトリに日記を保存すると、iPadとスマホで同じ日記が見られます。手順書で用意したものを入れてください。</p>'}
+    <form id="ghform">
+      <label class="field">GitHubのユーザー名<input id="ghOwner" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(cfg?.owner || '')}" required></label>
+      <label class="field">日記を入れるリポジトリ名<input id="ghRepo" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(cfg?.repo || 'kokoro-diary-data')}" required></label>
+      <label class="field">鍵（アクセストークン）<input id="ghToken" type="password" autocomplete="off" spellcheck="false" placeholder="${connected ? '変えるときだけ入れる' : 'github_pat_ から始まる文字'}" ${connected ? '' : 'required'}></label>
+      <div class="msg" id="ghmsg" role="status"></div>
+      <div class="acts">${connected ? '<button type="button" class="ghost" data-act="disconnect">この端末から外す</button>' : ''}<button type="button" class="ghost" data-act="close">閉じる</button><button class="primary">${connected ? '保存' : 'つなぐ'}</button></div>
+    </form>`;
+  $('#modal').hidden = false; $('#ghOwner').focus();
+}
+async function connect(ev) {
+  ev.preventDefault();
+  const old = readJSON('kokoro.gh') || {};
+  const cfg = { owner:$('#ghOwner').value.trim(), repo:$('#ghRepo').value.trim(), token:$('#ghToken').value.trim() || old.token };
+  const msg = $('#ghmsg'); msg.className = 'msg'; msg.textContent = '確かめています…';
+  try {
+    const r = await ghApi(cfg, '');
+    if (!r.ok) throw new Error(ghError(r.status));
+    const j = await r.json();
+    if (!j.private) throw new Error('このリポジトリは公開になっています。日記が誰でも読めてしまうので、GitHubで「Private（非公開）」にしてから、もう一度つないでください。');
+    if (j.permissions && !j.permissions.push) throw new Error('この鍵では書き込みができません。鍵の「Contents」を「Read and write」にしてください。');
+    writeJSON('kokoro.gh', cfg);
+    const old = S.store && S.store.kind === 'local' ? S.store : null;
+    const prev = old ? old.all() : {};
+    const st = ghStore(cfg); await st.seed(prev);
+    for (const k in prev) if (prev[k] && prev[k].hasInk && !prev[k].deleted) { msg.textContent = '手書きを移しています…'; const v = await old.getInk(k); if (v) await st.putInk(k, v); }
+    S.store = st; msg.className = 'msg ok'; msg.textContent = 'つながりました。';
+    st.start(applyRemote);
+    setTimeout(() => { $('#modal').hidden = true; renderList(); toast('GitHubに保存するようにしました'); }, 600);
+  } catch (err) { msg.className = 'msg err'; msg.textContent = err.message.includes('fetch') ? 'GitHubにつながりません。インターネットにつながっているか確かめてください。' : err.message; }
+}
+
+/* ---------- 書き出し・読み込み ---------- */
+async function saveFile(name, text, type) {
+  if (S.inClaude) {
+    let dl = null; try { dl = await window.claude.use('downloads'); } catch {}
+    if (!dl) { toast('この表示ではファイルを保存できません'); return; }
+    try { await dl.save({filename:name, data:text}); toast('書き出しました'); }
+    catch (e) { if (e.code !== 'declined') toast('保存できませんでした（' + e.code + '）'); }
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name;
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+}
+async function exportJSON() {
+  inkFlush();
+  const all = live().slice().reverse();
+  let inks = {};
+  if (all.some(e => e.hasInk)) {
+    toast('手書きも集めています…');
+    try { inks = await inkAll(all); } catch { toast('手書きを集められませんでした。通信状況を確かめてください'); return; }
+  }
+  const entries = all.map(e => inks[e.date] ? {...e, ink:inks[e.date]} : e);
+  saveFile(`kokoro-diary-${today()}.json`, JSON.stringify({app:'kokoro-diary', version:2, exportedAt:new Date().toISOString(), entries}), 'application/json');
+}
+function exportMD() {
+  const all = live().slice().reverse();
+  const md = '# こころの日記\n\n' + all.map(e => {
+    let s = `## ${jpFull(e.date)}（${dowOf(e.date)}）${e.mood ? '　' + MOOD[e.mood].s + ' ' + MOOD[e.mood].l : ''}\n\n`;
+    if (e.tags.length) s += `感情タグ：${e.tags.join('、')}\n\n`;
+    const g = e.goods.filter(x => x.trim());
+    if (g.length) s += '嬉しかったこと\n\n' + g.map((x, i) => `${i+1}. ${x}`).join('\n') + '\n\n';
+    if (e.body.trim()) s += '今日のこと\n\n' + e.body.trim() + '\n\n';
+    if (e.hasInk) s += '（この日は手書きがあります。手書きはアプリの中か、バックアップの書き出しに残っています）\n\n';
+    return s;
+  }).join('');
+  saveFile(`kokoro-diary-${today()}.md`, md, 'text/markdown');
+}
+async function importFile(file) {
+  try {
+    const d = JSON.parse(await file.text());
+    const raw = (Array.isArray(d.entries) ? d.entries : Object.values(d.entries || {})).filter(e => e && isDate(e.date));
+    const inks = Object.fromEntries(raw.filter(e => e.ink && Array.isArray(e.ink.s)).map(e => [e.date, e.ink]));
+    const list = raw.map(e => norm({...e, hasInk: !!(e.hasInk || inks[e.date])}));
+    if (!list.length) { toast('読み込める日記がありませんでした'); return; }
+    const newer = list.filter(e => !S.entries[e.date] || (e.updatedAt || 0) > (S.entries[e.date].updatedAt || 0) || (S.entries[e.date].deleted && !e.deleted));
+    newer.forEach(e => { e.updatedAt = Math.max(e.updatedAt || 0, (S.entries[e.date]?.updatedAt || 0) + 1); S.entries[e.date] = e; });
+    for (const e of newer) if (inks[e.date]) { await S.store.putInk(e.date, inks[e.date]); inkCache[e.date] = inks[e.date]; }
+    if (newer.length) await S.store.bulk(newer);
+    renderList(); toast(newer.length ? newer.length + '日ぶんを読み込みました' : 'すでに全部入っていました');
+  } catch (err) { toast('読み込めませんでした：' + (err.message || 'ファイルの形がちがいます')); }
+}
+
+/* ---------- 操作 ---------- */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button,[data-open]'); if (!b) return;
+  const ds = b.dataset;
+  if (ds.open) return go(ds.open);
+  if (ds.tab) { S.tab = ds.tab; S.shown = 30; renderList(); return; }
+  if (ds.cal) { const [y, m] = S.cal.split('-').map(Number); const d = new Date(y, m - 1 + Number(ds.cal), 1); S.cal = iso(d).slice(0, 7); renderList(); return; }
+  if (ds.mood) {
+    const e = S.cur; e.mood = e.mood === ds.mood ? null : ds.mood; touch(e);
+    document.querySelectorAll('.mbtn').forEach(x => x.setAttribute('aria-pressed', x.dataset.mood === e.mood));
+    $('#mlabel').textContent = e.mood ? MOOD[e.mood].l : ''; return;
+  }
+  if (ds.untag) { S.cur.tags.splice(Number(ds.untag), 1); touch(S.cur); renderTags(); if (!$('#tagpop').hidden) openTagPop(); return; }
+  if (ds.addtag) return addTag(ds.addtag);
+  if (ds.inkColor) { INK.color = Number(ds.inkColor); INK.tool = 'pen'; inkPrefs(); return inkTools(); }
+  if (ds.inkW) { INK.w = Number(ds.inkW); if (INK.tool === 'eraser') INK.tool = 'pen'; inkPrefs(); return inkTools(); }
+  const act = ds.act;
+  if (act === 'ink-eraser') { INK.tool = INK.tool === 'eraser' ? 'pen' : 'eraser'; return inkTools(); }
+  if (act === 'ink-pen') { INK.tool = 'pen'; return inkTools(); }
+  if (act === 'ink-undo') { if (INK.undo.length && INK.loaded) { INK.data.strokes = INK.undo.pop(); inkRedraw(); inkChanged(); } return; }
+  if (act === 'ink-grow') { if (INK.loaded) { INK.data.h = Math.min(3000, INK.data.h + 300); inkResize(); inkChanged(); } return; }
+  if (act === 'ink-clear') { INK.confirm = true; return inkTools(); }
+  if (act === 'ink-clear-no') { INK.confirm = false; return inkTools(); }
+  if (act === 'ink-clear-yes') { INK.undo.push(INK.data.strokes); INK.data.strokes = []; inkRedraw(); return inkChanged(); }
+  if (act === 'home') return go(null);
+  if (act === 'more') { S.shown += 30; renderList(); return; }
+  if (act === 'tagpop') return $('#tagpop').hidden ? openTagPop() : closeTagPop();
+  if (act === 'del') { $('#danger').innerHTML = '<span>消すと元に戻せません。</span><button class="warn" data-act="del-yes">消す</button><button data-act="del-no">やめる</button>'; return; }
+  if (act === 'del-no') { $('#danger').innerHTML = '<button data-act="del">この日の記録を消す</button>'; return; }
+  if (act === 'del-yes') {
+    const d = S.date, had = S.cur && S.cur.hasInk;
+    S.entries[d] = {date:d, deleted:true, updatedAt:Date.now()}; pending.add(d); flush(d);
+    clearTimeout(INK.timer); INK.dirty = false;
+    if (had || inkCache[d]) { inkCache[d] = null; S.store.putInk(d, null).catch(err => toast(err.message)); }
+    toast(jp(d) + 'の記録を消しました'); return go(null);
+  }
+  if (act === 'export-json') return exportJSON();
+  if (act === 'export-md') return exportMD();
+  if (act === 'import') return $('#importFile').click();
+  if (act === 'settings') return openSettings();
+  if (act === 'close') { $('#modal').hidden = true; return; }
+  if (act === 'disconnect') { try { localStorage.removeItem('kokoro.gh'); } catch {} $('#modal').hidden = true; toast('この端末からGitHubを外しました'); setTimeout(() => location.reload(), 800); }
+});
+document.addEventListener('input', ev => {
+  const t = ev.target; if (!S.cur || S.view !== 'entry') return;
+  if (t.dataset.good) { S.cur.goods[Number(t.dataset.good)] = t.value; touch(S.cur); grow(t); }
+  else if (t.id === 'bodyIn') { S.cur.body = t.value; touch(S.cur); grow(t); }
+});
+document.addEventListener('change', ev => {
+  const t = ev.target;
+  if (t.id === 'importFile' && t.files[0]) { importFile(t.files[0]); t.value = ''; return; }
+  if (t.id === 'fingerDraw') { INK.finger = t.checked; INK.penSeen = true; inkPrefs(); return; }
+  if (t.id !== 'dateIn') return;
+  const nd = t.value, od = S.date;
+  if (!isDate(nd) || nd === od) return;
+  if (nd > today()) { toast('先の日付には書けません'); t.value = od; return; }
+  if (getLive(nd)) { toast(jp(nd) + 'の記録をひらきました'); return go(nd); }
+  const e = S.cur;
+  if (!isEmpty(e)) {
+    if (e.hasInk) {
+      if (!INK.loaded) { toast('手書きを読み込んでから日付を変えてください'); t.value = od; return; }
+      clearTimeout(INK.timer); INK.dirty = false;
+      const v = inkOut(INK.data); inkCache[nd] = v; inkCache[od] = null;
+      S.store.putInk(nd, v).then(() => S.store.putInk(od, null)).catch(err => toast(err.message));
+    }
+    touch({...JSON.parse(JSON.stringify(e)), date:nd});
+    S.entries[od] = {date:od, deleted:true, updatedAt:Date.now()}; pending.add(od); flush(od); flush(nd);
+    toast(jp(nd) + 'に移しました');
+  }
+  go(nd);
+});
+document.addEventListener('submit', ev => {
+  if (ev.target.id === 'tagform') { ev.preventDefault(); addTag($('#tagIn').value); $('#tagIn') && $('#tagIn').focus(); }
+  if (ev.target.id === 'ghform') connect(ev);
+});
+document.addEventListener('keydown', ev => {
+  if (ev.key !== 'Escape') return;
+  if (!$('#modal').hidden) { $('#modal').hidden = true; return; }
+  closeTagPop();
+});
+$('#modal').addEventListener('click', ev => { if (ev.target.id === 'modal') $('#modal').hidden = true; });
+let resizeT;
+addEventListener('resize', () => { document.querySelectorAll('textarea').forEach(grow); clearTimeout(resizeT); resizeT = setTimeout(() => S.view === 'entry' && INK.cv && inkResize(), 120); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => S.view === 'entry' && INK.cv && inkRedraw());
+
+/* ---------- 起動 ---------- */
+(async () => {
+  let store = null;
+  for (let i = 0; i < 10 && !(window.claude && typeof window.claude.use === 'function'); i++) {
+    if (!/claude/.test(location.hostname)) break;
+    await new Promise(r => setTimeout(r, 100));
+  }
+  S.inClaude = !!(window.claude && typeof window.claude.use === 'function');
+  if (S.inClaude) { store = await claudeStore(); if (!store) S.notice = 'Claudeの保存機能が使えないため、この端末に一時保存しています。'; }
+  else { const cfg = readJSON('kokoro.gh'); if (cfg && cfg.token) store = ghStore(cfg); }
+  S.store = store || localStore();
+  S.store.start(applyRemote);
+  S.ready = true; route();
+})();
+}
+</script>
+</body>
+</html>
