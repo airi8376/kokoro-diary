@@ -1446,7 +1446,7 @@ function renderEntry() {
       <h1>${jp(d)}</h1>
       <div class="props">
         <div class="prop"><div class="pk">日付</div><div class="pv"><label class="datechip"><span>${jpFull(d)}</span><input type="date" id="dateIn" value="${d}" max="${today()}" aria-label="日付を変える"></label></div></div>
-        <div class="prop"><div class="pk">曜日<small>自動</small></div><div class="pv">${dowOf(d)}</div></div></div>`,
+        <div class="prop"><div class="pk">曜日</div><div class="pv">${dowOf(d)}</div></div></div>`,
     mood: `<div class="props" style="margin-top:${C ? 0 : 2}px"><div class="prop mood"><div class="pk" id="moodk">気分</div><div class="pv moods" role="group" aria-labelledby="moodk">
           ${MOODS.map(m => `<button type="button" class="mbtn" data-mood="${m.k}" aria-pressed="${e.mood === m.k}" title="${m.l}"><span aria-hidden="true">${m.s}</span><span class="vh">${m.l}</span></button>`).join('')}
           <span class="mlabel" id="mlabel">${e.mood ? MOOD[e.mood].l : ''}</span></div></div></div>`,
