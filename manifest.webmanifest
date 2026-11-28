@@ -1,0 +1,13 @@
+{
+  "name": "こころの日記",
+  "short_name": "こころの日記",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FDFBF6",
+  "theme_color": "#FDFBF6",
+  "lang": "ja",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
