@@ -8,7 +8,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="こころの日記">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#FDFBF6">
+<meta name="theme-color" content="#FDFBF6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C1B18" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-180.png">
@@ -49,7 +50,6 @@ a{color:var(--link)}
 .lhead h1{margin:0;font:600 32px/1.3 var(--serif)}
 .sub{margin:8px 0 0;font-size:13.5px;color:var(--sub)}
 .primary{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 22px;border:0;border-radius:10px;background:var(--green);color:#FDFBF6;font-size:15px;font-weight:500}
-.primary:hover{background:#5E7A53}
 .primary .plus{font-size:18px;line-height:1}
 .notice{margin-top:20px;background:var(--soft);border-radius:8px;padding:12px 16px;font-size:13.5px;color:var(--chipInk);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .notice button{border:1px solid var(--border);background:var(--bg);border-radius:8px;min-height:36px;padding:0 12px;font-size:13px}
@@ -59,7 +59,6 @@ a{color:var(--link)}
 .thead,.row{display:grid;grid-template-columns:136px 44px 128px minmax(0,1fr) 172px;gap:16px;align-items:center}
 .thead{padding:14px 10px;font-size:12px;color:var(--faint);border-bottom:1px solid var(--line)}
 .row{width:100%;text-align:left;border:0;background:none;padding:15px 10px;border-bottom:1px solid var(--line2);border-radius:0}
-.row:hover{background:var(--soft)}
 .r-date{font-size:14px}.r-dow{font-size:13px;color:var(--sub)}
 .r-good{font-size:14px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .r-good.empty{color:var(--ph)}
@@ -100,7 +99,6 @@ a{color:var(--link)}
 .si .badge.next{background:var(--chip);color:var(--chipInk)}
 .si-btn{border:0;background:none;text-align:left;padding:0;width:100%;display:contents}
 .big .si{padding:14px 4px}.big .si .tm b{font-size:20px}.big .si .tt{font-size:16px}
-.big .si:hover{background:var(--soft)}
 .sform{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;padding:14px;background:var(--soft);border-radius:10px}
 .sform input{font:inherit;font-size:16px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:44px}
 .sform input[type=time]{width:7.4em}
@@ -118,7 +116,6 @@ a{color:var(--link)}
 .task .tt{flex:1;font-size:15px;overflow-wrap:anywhere}
 .task.done .tt{color:var(--faint);text-decoration:line-through;text-decoration-color:var(--border)}
 .mini{border:0;background:none;color:var(--faint);font-size:12.5px;min-height:40px;padding:0 6px;border-radius:6px;white-space:nowrap}
-.mini:hover{background:var(--soft);color:var(--ink)}
 .addrow{display:flex;gap:8px;margin-top:10px}
 .addrow input{flex:1;font:inherit;font-size:16px;border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--bg);color:var(--ink);min-height:44px}
 .minchip{flex:none;font-size:12px;color:var(--sub);background:var(--soft);border-radius:99px;padding:1px 8px;white-space:nowrap}
@@ -174,7 +171,6 @@ a{color:var(--link)}
 .k-mood-label{font-size:.78rem; letter-spacing:.06em; color:var(--fg-muted); margin-bottom:8px}
 .k-mood-btns{display:flex; gap:8px}
 .k-mood-btns button{flex:1; min-width:0; font:inherit; font-size:.92rem; font-weight:500; padding:9px 4px; border-radius:10px; cursor:pointer; background:var(--surface-2); color:var(--fg-muted); border:1.5px solid transparent; transition:background .15s,color .15s,border-color .15s}
-.k-mood-btns button:hover{color:var(--fg)}
 .k-mood-btns button[aria-pressed="true"]{background:var(--accent-soft); color:var(--accent); border-color:var(--accent); font-weight:700}
 .k-mood-note{margin:10px 0 0; font-size:.85rem; color:var(--fg-muted); line-height:1.55}
 .k-rest-btn{margin-top:10px; width:100%; font:inherit; font-size:.88rem; font-weight:500; padding:10px; border-radius:10px; cursor:pointer; background:var(--rest-soft); color:var(--rest)!important; border:1px solid var(--rest)}
@@ -185,7 +181,6 @@ a{color:var(--link)}
 .k-row{display:flex; align-items:flex-start; gap:4px; padding:4px 0}
 .k-check{flex:none; display:grid; place-items:center; width:44px; height:46px; margin-left:-9px; background:none; border:0; padding:0; cursor:pointer}
 .k-check span{width:25px; height:25px; border-radius:8px; border:2px solid var(--line-strong); background:var(--surface); display:grid; place-items:center; transition:background .18s,border-color .18s,transform .18s}
-.k-check:hover span{border-color:var(--accent)}
 .k-check span svg{width:16px; height:16px; opacity:0; transform:scale(.5); transition:opacity .18s,transform .22s cubic-bezier(.2,1.5,.4,1)}
 .k-task.k-is-done .k-check span,.k-sub li.k-is-done .k-check span{background:var(--done); border-color:var(--done)}
 .k-task.k-is-done .k-check span svg,.k-sub li.k-is-done .k-check span svg{opacity:1; transform:scale(1)}
@@ -201,7 +196,6 @@ a{color:var(--link)}
 .k-spent-note{margin:8px 0 0; font-size:.82rem; color:var(--fg-muted)}
 .k-acts{flex:none; display:flex; align-self:center}
 .k-icon-btn{width:40px; height:40px; display:grid; place-items:center; background:none; border:0; padding:0; cursor:pointer; color:var(--fg-muted)!important; border-radius:10px}
-.k-icon-btn:hover{color:var(--accent)!important; background:var(--surface-2)}
 .k-icon-btn svg{width:19px; height:19px}
 .k-icon-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
 .k-edit{background:var(--surface-2); border-radius:12px; padding:14px; margin:0 0 12px}
@@ -219,7 +213,6 @@ a{color:var(--link)}
 .k-sub .k-s-text{flex:1; min-width:0; font-size:.93rem; overflow-wrap:anywhere; padding:5px 0}
 .k-sub li.k-on .k-s-text{color:var(--fg-faint); text-decoration:line-through}
 .k-edit .k-sub .k-s-text{cursor:text; border-radius:6px; padding:5px 6px; margin-left:-6px; touch-action:manipulation; -webkit-user-select:none; user-select:none}
-.k-edit .k-sub .k-s-text:hover{background:var(--surface)}
 .kd .k-sub input.k-s-input{flex:1; min-width:0; font-size:16px; padding:6px 9px}
 .k-step-hint{display:flex; align-items:center; gap:6px; font-size:.78rem; color:var(--fg-muted); margin:-2px 0 10px; line-height:1.5}
 .k-step-hint svg{flex:none; width:14px; height:14px}
@@ -228,7 +221,6 @@ a{color:var(--link)}
 .k-mini-btn{font:inherit; font-size:.86rem; font-weight:500; padding:8px 13px; border-radius:9px; cursor:pointer; background:var(--accent-soft); color:var(--accent)!important; border:1px solid var(--accent); white-space:nowrap}
 .k-edit-foot{display:flex; justify-content:flex-end; margin-top:12px}
 .k-del{font:inherit; font-size:.84rem; padding:7px 12px; border-radius:9px; cursor:pointer; background:none; color:var(--fg-muted)!important; border:1px solid var(--line)}
-.k-del:hover{color:var(--rest)!important; border-color:var(--rest)}
 .k-edit-grid{display:grid; gap:14px}
 .k-soft-note{margin-top:14px; font-size:.88rem; color:var(--fg-muted); line-height:1.6; background:var(--surface); border:1px dashed var(--line-strong); border-radius:12px; padding:13px 14px}
 .k-soft-note button{font:inherit; font-size:.86rem; font-weight:500; margin-top:8px; padding:7px 12px; border-radius:9px; cursor:pointer; background:none; color:var(--accent)!important; border:1px solid var(--accent)}
@@ -305,7 +297,6 @@ a{color:var(--link)}
 .page{max-width:1000px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 .crumb{display:flex;align-items:center;gap:8px;padding:8px 40px;border-bottom:1px solid var(--line);font-size:13px;color:var(--sub);min-height:50px}
 .crumb button{border:0;background:none;color:var(--sub);font-size:13px;min-height:40px;padding:0 6px;margin-left:-6px;border-radius:6px}
-.crumb button:hover{background:var(--soft);color:var(--ink)}
 .crumb .cur{color:var(--ink)}
 .status{margin-left:auto;font-size:12px;color:var(--faint);white-space:nowrap}
 .status.err{color:#A8573A}
@@ -329,7 +320,6 @@ a{color:var(--link)}
 .tags .tag{font-size:13px;padding:4px 10px;border:0;display:inline-flex;align-items:center;gap:6px;min-height:30px}
 .tags .tag .x{font-size:11px;opacity:.55}
 .addtag{border:0;background:none;color:var(--faint);font-size:15px;min-width:36px;min-height:36px;border-radius:6px}
-.addtag:hover{background:var(--soft)}
 .tagpop{margin:6px 0 0 180px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;box-shadow:0 8px 24px rgb(46 42 36 / .08);max-width:440px}
 .tagpop .presets{display:flex;gap:6px;flex-wrap:wrap}
 .tagpop .presets button{border:0}
@@ -382,7 +372,7 @@ textarea:focus{outline:none;background:var(--soft);box-shadow:0 0 0 6px var(--so
 .blk h1{margin:12px 0 0!important}
 .blk .props{margin-top:14px}
 .grip{position:absolute;left:0;top:-34px;height:28px;padding:0 10px;border-radius:8px;background:var(--soft);border:1px solid var(--line);font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;opacity:.75}
-.grip:hover,.blk.drag .grip{opacity:1;color:var(--ink)}
+.blk.drag .grip{opacity:1;color:var(--ink)}
 .wgrip{position:absolute;right:-18px;top:50%;width:12px;height:46px;margin-top:-23px;border-radius:6px;background:var(--soft);border:1px solid var(--border);cursor:ew-resize;touch-action:none;opacity:.75}
 .blk.drag{outline:2px dashed var(--green);outline-offset:6px;border-radius:6px}
 .stk{position:absolute;pointer-events:auto;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-sizing:border-box}
@@ -477,9 +467,84 @@ textarea:focus{outline:none;background:var(--soft);box-shadow:0 0 0 6px var(--so
   .strip span{height:26px;font-size:10px}
   .day .ds{width:26px;height:26px;font-size:14px}
 }
+
+/* ===== 手ざわりの調整（emilkowalski/skills の基準。形と色は変えていない） ===== */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);--press:.97}
+html{-webkit-tap-highlight-color:transparent}
+.page{min-height:100dvh}
+button,a,.datechip,.addst,[role=button]{touch-action:manipulation}
+button,.grip,.wgrip,.addst{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sheet{overscroll-behavior:contain}
+
+/* マウスのときだけ hover（iPadでタップ後に色が残らないように） */
+@media (hover:hover) and (pointer:fine){
+  .primary:hover{background:#5E7A53}
+  .row:hover,.big .si:hover{background:var(--soft)}
+  .mini:hover{background:var(--soft);color:var(--ink)}
+  .crumb button:hover{background:var(--soft);color:var(--ink)}
+  .addtag:hover{background:var(--soft)}
+  .grip:hover{opacity:1;color:var(--ink)}
+  .k-mood-btns button:not([aria-pressed="true"]):hover{color:var(--fg)}
+  .k-check:hover span{border-color:var(--accent)}
+  .k-icon-btn:hover{color:var(--accent)!important;background:var(--surface-2)}
+  .k-edit .k-sub .k-s-text:hover{background:var(--surface)}
+  .k-del:hover{color:var(--rest)!important;border-color:var(--rest)}
+}
+
+/* 押した瞬間に、少しだけ沈む */
+.primary,.mbtn,.tb,.more,.iconbtn,.day,.sform button,.addrow button,.tagpop form button,.acts button,.notice button,.flipnav button,.danger button,.phv button,.addst,.modesw button,.tags .tag,.tagpop .presets button,.addtag,.k-add-go,.k-mini-btn,.k-focus-acts button,.k-mood-btns button,.k-chips button,.k-rest-btn,.k-del,.k-soft-note button,.k-rest-banner button,.k-btn-pause{transition:transform 160ms var(--ease-out),background-color 150ms ease,color 150ms ease,border-color 150ms ease}
+:is(.primary,.mbtn,.tb,.more,.iconbtn,.day,.sform button,.addrow button,.tagpop form button,.acts button,.notice button,.flipnav button,.danger button,.phv button,.addst,.modesw button,.tags .tag,.tagpop .presets button,.addtag,.k-add-go,.k-mini-btn,.k-focus-acts button,.k-mood-btns button,.k-chips button,.k-rest-btn,.k-del,.k-soft-note button,.k-rest-banner button,.k-btn-pause):active:not(:disabled){transform:scale(var(--press))}
+.chk span{transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease}
+.chk:active span,.k-check:active span{transform:scale(.9)}
+.row:active,.big .si:active{background:var(--soft)}
+
+/* 開くときだけ、ふわっと（閉じるときはすぐ消える） */
+.modal{transition:opacity 200ms var(--ease-out)}
+.sheet{transition:opacity 240ms var(--ease-out),transform 240ms var(--ease-out)}
+.tagpop{transform-origin:top left;transition:opacity 160ms var(--ease-out),transform 160ms var(--ease-out)}
+.phv{transition:opacity 200ms var(--ease-out)}
+.phv img{transition:transform 260ms var(--ease-out)}
+.kd-ov{transition:opacity 200ms var(--ease-out)}
+.k-focus-card{transition:opacity 240ms var(--ease-out),transform 240ms var(--ease-out)}
+@starting-style{
+  .modal:not([hidden]),.phv:not([hidden]),.kd-ov:not([hidden]){opacity:0}
+  .modal:not([hidden]) .sheet,.kd-ov:not([hidden]) .k-focus-card{opacity:0;transform:scale(.96)}
+  .tagpop:not([hidden]){opacity:0;transform:translateY(-4px) scale(.97)}
+  .phv:not([hidden]) img{transform:scale(.96)}
+}
+/* トーストは下から少しだけ上がってくる */
+.toast{transform:translate(-50%,8px);transition:opacity 300ms ease,transform 300ms var(--ease-out)}
+.toast.on{transform:translate(-50%,0)}
+/* スマホで右ページへめくる動き */
+.spread{transition:transform 380ms var(--ease-drawer)}
+
+/* 動きを減らす設定のときは、位置の動きをなくして色と透明度だけ残す */
+@media (prefers-reduced-motion:reduce){
+  :root{--press:1}
+  .chk:active span,.k-check:active span{transform:none}
+  .spread{transition:none}
+  .toast,.toast.on{transform:translate(-50%,0)}
+  .sheet,.tagpop,.phv img,.k-focus-card{transition:opacity 200ms ease}
+  @starting-style{.modal:not([hidden]) .sheet,.kd-ov:not([hidden]) .k-focus-card,.tagpop:not([hidden]),.phv:not([hidden]) img{transform:none}}
+}
+/* ===== 手描き風アイコン（絵文字のかわり）。線は少しゆらし、色はうすく塗ってずらす ===== */
+.hic{display:block;overflow:visible}
+.hic .w{fill:currentColor;opacity:.16;stroke:none}
+.hic .l{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.hic .t{stroke-width:1.5}
+.ttl-ic{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.3em;color:var(--green)}
+.picon{color:var(--green)}
+.picon .hic{width:34px;height:34px}
+.callout .cic{flex:none;width:26px;height:26px;margin-top:-1px;color:var(--link)}
+.pic{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.15em}
+.tb .pic{width:16px;height:16px;margin-right:2px}
+@media (max-width:640px){.picon .hic{width:28px;height:28px}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="hand" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+</defs></svg>
 <div id="app"><p class="loading">ひらいています…</p></div>
 <div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mtitle" id="sheet"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -508,6 +573,25 @@ const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s);
 const readJSON = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const narrow = () => matchMedia('(max-width:640px)').matches;
+// 手描き風のアイコン（ゆらぎは #hand のフィルターでつける）
+const ICON = {
+  leaf: '<svg class="hic" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g filter="url(#hand)">'
+    + '<path class="w" d="M12.5 38.5C10.6 27.8 16.8 15.6 29.6 10.4c4-1.6 7.6-1.8 10.2-1.1.9 6.4-1.7 16.6-9.3 23.4-5.8 5.2-12.3 6.9-18 5.8z"/>'
+    + '<path class="l" d="M10.6 37.4C9.3 26.6 15.4 14.8 28.3 9.6c4.1-1.6 7.8-1.9 10.5-1.3.8 6.6-1.9 16.9-9.6 23.6-5.6 4.9-12 6.7-18.6 5.5"/>'
+    + '<path class="l" d="M7.4 42.2c4.6-5.4 9.7-11.8 15.2-18.1 4.3-4.9 8.9-10 13.6-13.8"/>'
+    + '<path class="l t" d="M16.6 31.1c-1.5-2.3-1.9-4.6-1.6-6.9M22.2 24.6c-.7-2.6-.5-5 .3-7.1M17 31.4c2.7.5 5.4.3 8-.7M22.6 25c2.7.3 5.3-.1 7.6-1.2"/></g></svg>',
+  tea: '<svg class="hic" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g filter="url(#hand)">'
+    + '<path class="w" d="M11.6 21.8c7.4 1.2 15.8 1.3 23.6.2-.3 6.4-2.1 11.4-5.7 13.9-3.6 2.4-9.4 2.5-13 .1-3.4-2.5-4.8-8.2-4.9-14.2z"/>'
+    + '<path class="l" d="M9.8 20.3c7.8 1.3 16.6 1.4 24.6.1-.2 6.6-1.8 11.8-5.5 14.5-3.7 2.6-9.8 2.7-13.5.1-3.6-2.6-5.4-8.2-5.6-14.7z"/>'
+    + '<path class="l" d="M34 23.2c3.6-1.4 6.9.5 6.2 3.7-.6 2.6-3.6 3.9-6.9 3.4"/>'
+    + '<path class="l" d="M7.6 40c9.6 2.4 21.3 2.3 31.8-.6"/>'
+    + '<path class="l t" d="M18.8 15.4c-1.9-2.2.6-3.8-.4-6.4M25.6 15.6c-1.9-2.4.9-4.2-.2-7"/></g></svg>',
+  pen: '<svg class="pic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g filter="url(#hand)">'
+    + '<path class="w" d="M6 18.6l1.3-4.2 9.9-9.6c1-.9 2.4-.8 3.1.1.8.9.6 2.2-.3 3.1l-9.7 9.4z" style="fill:currentColor;opacity:.16"/>'
+    + '<path d="M4.6 19.3l1.1-4.3 10.1-9.9c1-.9 2.4-.9 3.2 0 .8.9.7 2.3-.3 3.2l-9.9 9.6-4.2 1.4zM14.2 6.7l3 3M3.6 21.6c4.9-.6 9.9-.5 15.2.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'
+};
+// iPadのSafariは、これがないとボタンの「押している間（:active）」の見た目を出さない
+document.addEventListener('touchstart', () => {}, {passive:true});
 
 const S = { entries:{}, ready:false, tab:'recent', pday:today(), editSched:null, shown:30, cal:today().slice(0,7), store:null, inClaude:false, notice:'', view:'list', date:null };
 const pending = new Set(), timers = {}, chains = {};
@@ -1315,8 +1399,8 @@ function rowsHTML(list, emptyText) {
   const rows = list.slice(0, S.shown).map(e => {
     const g = (e.goods || []).find(x => x.trim());
     return `<button class="row" data-open="${e.date}" aria-label="${jp(e.date)}の日記をひらく">
-      <span class="r-date">${jp(e.date)}${e.hasInk && g ? '<span class="r-ink" title="手書きあり">✎</span>' : ''}${(e.photos || []).length ? `<span class="r-ink" title="写真あり">写真${e.photos.length}</span>` : ''}</span><span class="r-dow">${dowOf(e.date)}</span><span class="r-mood">${mchip(e.mood)}</span>
-      <span class="r-good${g ? '' : ' empty'}">${g ? esc(g) : e.hasInk ? '✎ 手書きの日' : (e.photos || []).length ? '写真の日' : '（気分だけの日）'}</span><span class="r-tags">${(e.tags||[]).slice(0,3).map(tagHTML).join('')}</span></button>`;
+      <span class="r-date">${jp(e.date)}${e.hasInk && g ? '<span class="r-ink" title="手書きあり">' + ICON.pen + '</span>' : ''}${(e.photos || []).length ? `<span class="r-ink" title="写真あり">写真${e.photos.length}</span>` : ''}</span><span class="r-dow">${dowOf(e.date)}</span><span class="r-mood">${mchip(e.mood)}</span>
+      <span class="r-good${g ? '' : ' empty'}">${g ? esc(g) : e.hasInk ? ICON.pen + ' 手書きの日' : (e.photos || []).length ? '写真の日' : '（気分だけの日）'}</span><span class="r-tags">${(e.tags||[]).slice(0,3).map(tagHTML).join('')}</span></button>`;
   }).join('');
   const more = list.length > S.shown ? `<button class="more" data-act="more">もっと見る（あと${list.length - S.shown}日）</button>` : '';
   return `<div class="thead" aria-hidden="true"><div>日付</div><div>曜</div><div>気分</div><div>嬉しかったこと ①</div><div>感情タグ</div></div>${rows}${more}`;
@@ -1419,7 +1503,7 @@ function renderList() {
   const localHint = S.store && S.store.kind === 'local' && !S.inClaude && !S.notice
     ? `<div class="notice"><span>いまは、この端末の中だけに保存しています。GitHubにつなぐと、iPadとスマホで同じ日記が見られます。</span><button data-act="settings">GitHubにつなぐ</button></div>` : '';
   $('#app').innerHTML = `<div class="list">
-    <header class="lhead"><div><h1>🌿 こころの日記</h1><p class="sub">${all.length ? all.length + '日ぶん。1日も欠かさなくていい記録。' : '1日も欠かさなくていい記録。'}</p></div>
+    <header class="lhead"><div><h1><span class="ttl-ic">${ICON.leaf}</span>こころの日記</h1><p class="sub">${all.length ? all.length + '日ぶん。1日も欠かさなくていい記録。' : '1日も欠かさなくていい記録。'}</p></div>
     <button class="primary" data-open="${today()}">${hasToday ? '今日の日記をひらく' : '<span class="plus" aria-hidden="true">＋</span>今日を書く'}</button></header>
     ${S.notice ? `<div class="notice" role="status"><span>${esc(S.notice)}</span></div>` : localHint}
     ${todayPanel()}
@@ -1442,7 +1526,7 @@ function renderEntry() {
   const n = narrow(), C = S.emode === 'C';
   // 欄ごとの中身（A では左ページに上から並べ、C ではそれぞれを動かせる「ブロック」にする）
   const part = {
-    head: `${C ? '<div class="picon" aria-hidden="true" style="margin-top:0">🌿</div>' : '<div class="picon" aria-hidden="true">🌿</div>'}
+    head: `${C ? '<div class="picon" aria-hidden="true" style="margin-top:0">' + ICON.leaf + '</div>' : '<div class="picon" aria-hidden="true">' + ICON.leaf + '</div>'}
       <h1>${jp(d)}</h1>
       <div class="props">
         <div class="prop"><div class="pk">日付</div><div class="pv"><label class="datechip"><span>${jpFull(d)}</span><input type="date" id="dateIn" value="${d}" max="${today()}" aria-label="日付を変える"></label></div></div>
@@ -1480,7 +1564,7 @@ function renderEntry() {
       <p class="sthint">${e.photos.length ? '写真はドラッグで動かせます。押すと、大きさ・傾き・見た目を変えられます。' : '「＋ 写真」から、写真をシールのように貼れます。'}${C ? '　各欄の「⠿」をドラッグすると動かせます。' + (e.lay ? '　<button type="button" class="link" data-act="lay-reset">欄の並びを元に戻す</button>' : '') : ''}</p>
     </div>
     <div class="below">
-      <div class="callout"><span aria-hidden="true">🍵</span><p>${n ? '気分をタップしただけで閉じていい。' : '書けない日は、気分をタップしただけで閉じていい。空欄のまま残しても、この日記は何も言わない。'}</p></div>
+      <div class="callout"><span class="cic" aria-hidden="true">${ICON.tea}</span><p>${n ? '気分をタップしただけで閉じていい。' : '書けない日は、気分をタップしただけで閉じていい。空欄のまま残しても、この日記は何も言わない。'}</p></div>
       <div class="danger" id="danger">${getDiary(d) ? '<button data-act="del">この日の記録を消す</button>' : ''}</div>
     </div></article>`;
   renderTags();
@@ -1638,7 +1722,7 @@ function inkTools() {
     + '<span class="sep" aria-hidden="true"></span>'
     + INK_W.map((w, i) => `<button type="button" class="tb" data-ink-w="${i}" aria-pressed="${INK.w === i}" title="${INK_W_NAMES[i]}" aria-label="線の太さ：${INK_W_NAMES[i]}"><span class="dot" style="width:${4 + i * 4}px;height:${4 + i * 4}px"></span></button>`).join('')
     + '<span class="sep" aria-hidden="true"></span>'
-    + `<button type="button" class="tb" data-act="ink-pen" aria-pressed="${INK.tool === 'pen'}">✎ ペン</button>`
+    + `<button type="button" class="tb" data-act="ink-pen" aria-pressed="${INK.tool === 'pen'}">${ICON.pen}ペン</button>`
     + `<button type="button" class="tb" data-act="ink-eraser" aria-pressed="${INK.tool === 'eraser'}">消しゴム</button>`
     + `<button type="button" class="tb" data-act="ink-undo" ${INK.undo.length ? '' : 'disabled'}>戻す</button>`;
   $('#inkfoot').innerHTML = `<button type="button" class="tb" data-act="ink-grow" ${INK.data.h >= 3000 || !INK.loaded ? 'disabled' : ''}>＋ 下に広げる</button>`
